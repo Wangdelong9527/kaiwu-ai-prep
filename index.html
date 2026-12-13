@@ -81,6 +81,21 @@ figcaption span:last-child{font-size:13px;color:#405e89;white-space:nowrap}
 .arranged i:first-child{background:#1c61dd;flex:1;border-color:#1c61dd}
 #skipPay,#backup{margin:12px 0 0}
 @media(max-width:820px){#workspace.paired{height:auto;display:block;overflow:visible}#workspace.paired #guide{margin:auto}#right{height:84vh}}
+#stepNav{display:grid;grid-template-columns:minmax(106px, 36%) minmax(0,1fr);gap:12px;margin-top:18px}
+#stepNav button{margin:0;min-width:0;gap:7px;line-height:1.35;min-height:58px;padding:8px 10px}
+#previous{background:#f0f5ff;color:#2055b4;border:1px solid #cbddfa;box-shadow:none}
+#previous:hover:enabled{background:#e3edff;border-color:#95b9f6}
+#previous:disabled{background:#f6f8fc;color:#8794a9;border-color:#e4eaf4;cursor:default;transform:none}
+.nextLabel{display:grid;gap:2px}
+#result{font-size:12px;font-weight:500;color:white}
+#stepNav:has(#primary[hidden]){grid-template-columns:1fr}
+@container(max-width:420px){
+  #stepNav{gap:8px;grid-template-columns:minmax(94px, 34%) minmax(0,1fr)}
+  #stepNav button{padding:8px 6px;gap:4px;font-size:15px}
+  #stepNav button svg{width:17px}
+  #action{overflow-wrap:anywhere}
+}
+@media(max-height:720px){#stepNav{margin-top:12px}#stepNav button{min-height:51px}}
 </style>
 
 
@@ -104,7 +119,10 @@ figcaption span:last-child{font-size:13px;color:#405e89;white-space:nowrap}
   <div id="context"><span id="where"></span><strong id="sample"></strong></div>
   <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
   <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
-  <button id="primary" type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  <nav id="stepNav" aria-label="步骤导航">
+    <button id="previous" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>上一步</button>
+    <button id="primary" type="button"><span class="nextLabel"><span id="action"></span><small id="result" hidden></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </nav>
   <p id="notice" role="status"></p>
   <details id="help"><summary id="question">遇到问题？</summary><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite">重新打开北极星，保留当前步骤</label><label id="skipPay" hidden><input type="checkbox" id="leavePay">暂不代充，继续安装桌面版</label><label id="backup" hidden><input type="checkbox" id="openOutside">右栏无法使用，在单独窗口打开</label></details>
 </section>
@@ -380,6 +398,7 @@ const guide=el('guide'), button=el('primary'), already=el('already');
 const previewId=new URL(location.href).searchParams.get('preview');
 const demo=previewId==='topup' || previewId==='split';
 const key='kaiwu-workshop-codex-v3'+(demo?'-preview-'+previewId:'');
+const previous=el('previous'), trailKey=key+'-route';
 const byId=id=>steps.find(s=>s.id===id);
 let saved, persistent=true;
 try { saved=localStorage.getItem(key) } catch { persistent=false }
@@ -407,10 +426,46 @@ function option(){
   const gate=gates[current.site];
   return gate.length>2?gate.slice(2):null;
 }
-function remember(method){
-  try {localStorage.setItem(key,current.id)} catch {persistent=false}
-  try {history[method+'State']({guide:current.id},'')} catch {}
+// Only step identifiers travel between guide windows. No form data is stored.
+let trail=[];
+function validTrail(ids,step){
+  return Array.isArray(ids) && ids.length<steps.length &&
+    ids.every((id,i)=>byId(id) && steps.indexOf(byId(id)) < steps.indexOf(byId(ids[i+1])||step));
 }
+function loadTrail(){
+  try{
+    const savedRoute=JSON.parse(localStorage.getItem(trailKey));
+    if(savedRoute?.at===current.id && validTrail(savedRoute.ids,current))return savedRoute.ids;
+  }catch{}
+  // Older sessions saved only one step. Avoid inserting optional purchases on return.
+  const ids=steps.slice(0,steps.indexOf(current)).map(item=>item.id);
+  if(ids.includes('activate'))ids.splice(ids.indexOf('packs'),3);
+  if(ids.includes('arrival'))ids.splice(ids.indexOf('shop'),ids.indexOf('arrival')-ids.indexOf('shop')+1);
+  if(ids.includes('othercode') && current.id!=='othercode')ids.splice(ids.indexOf('othercode'),1);
+  return ids;
+}
+function remember(method){
+  try {
+    localStorage.setItem(key,current.id);
+    localStorage.setItem(trailKey,JSON.stringify({at:current.id,ids:trail}));
+  }catch {persistent=false}
+  try {history[method+'State']({guide:current.id,trail,back:method==='push'},'')} catch {}
+}
+function revisit(step,ids){
+  current=step;trail=ids;blocked=false;pendingPanel=false;
+  const ref=refs[step.site];
+  if(ref && !ref.closed)opened=step.site;
+  else if(ref?.closed)opened='';
+  remember('replace');render();
+}
+previous.addEventListener('click',event=>{
+  if(!computer || !trail.length || event.detail>1 || previous.disabled)return;
+  if(history.state?.back && history.state.guide===current.id){
+    history.back();
+  }else{
+    revisit(byId(trail.at(-1)),trail.slice(0,-1));
+  }
+});
 function progress(){
   const seq=steps.filter(s=>s.phase===current.phase && !['ready','done'].includes(s.id));
   if(current.phase===connect && !['packs','terms','activate'].includes(current.id)){
@@ -468,7 +523,10 @@ function render(){
   if(embedded)el('question').textContent='右侧网页没打开？';
   if(gate && !resumeForm() && panel)el('tip').textContent=el('tip').textContent.replace('回到这里继续','回左侧继续');
   el('help').hidden=last;
-  el('save').textContent=demo?'单独预览 · 不改变正式进度':(persistent?'进度保存在这台电脑上':'请保持本页打开，当前浏览器无法保存进度')+(s.id!=='start'?' · 浏览器后退可返回上一步':'');
+  el('save').textContent=demo?'单独预览 · 不改变正式进度':(persistent?'进度保存在这台电脑上':'请保持本页打开，当前浏览器无法保存进度');
+  previous.disabled=trail.length===0;
+  previous.title=trail.length?'返回「'+byId(trail.at(-1)).title+'」':'已是第一步';
+  el('stepNav').hidden=!computer;
   button.hidden=!s.confirm;
   if(!gate && s.site && dock){
     el('answer').textContent += mac?' 如果网页被挡住，在 Safari 的「窗口」菜单中点刚打开的页面。':' 如果网页被挡住，按 Alt + Tab 回到刚才的页面。';
@@ -485,10 +543,15 @@ function render(){
 }
 function label(){
   const opt=option(), jump=already.checked && opt;
+  const ordinary=!jump && !isGate() && !pendingPanel && !!current.confirm &&
+    !['ready','subscription','delivery'].includes(current.id) &&
+    !['retrySite','leavePay','openOutside'].some(id=>el(id).checked);
+  el('result').hidden=!ordinary;
+  el('result').textContent=ordinary?current.confirm:'';
   const external=jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate();
   button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm(), jump && opt[1]!=='resume' ? opt[1] : null);
-  el('action').textContent=jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
+  el('action').textContent=ordinary?'下一步':jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
   if(pendingPanel){
     el('action').textContent='开启左右分屏';
     el('tip').textContent='先打开左侧指引，再点蓝色按钮，右侧就会显示原网站。';
@@ -500,6 +563,8 @@ function label(){
   if(el('openOutside').checked)el('action').textContent='单独打开 WorkBuddy';
 }
 function go(next){
+  if(!next || next===current)return;
+  trail.push(current.id);
   current=next;blocked=false;
   remember('push');render();
   // When the learner clicks the guide, Safari may put it above the other window.
@@ -515,7 +580,7 @@ const panel=handoff.has('left')||new URL(location.href).searchParams.get('panel'
 const wideScreen=()=>computer;
 let companion=null, pendingPanel=false, watchPanel, useFrame=false, autoFallback;
 const notifyParent=()=>{try{
-  if(panel && opener && !opener.closed)opener.postMessage({type:'guide-ready',step:current.id},location.origin);
+  if(panel && opener && !opener.closed)opener.postMessage({type:'guide-ready',step:current.id,trail},location.origin);
 }catch{}};
 window.addEventListener('message',event=>{
   if(!companion || event.source!==companion || event.origin!==location.origin || event.data?.type!=='guide-ready')return;
@@ -524,7 +589,7 @@ window.addEventListener('message',event=>{
   clearTimeout(autoFallback);
   el('progressTitle').textContent='分屏指引已打开';
   el('progressTip').textContent='请在指引窗口继续。如果浏览器用了标签页，请切换到「左侧指引」。';
-  current=step;remember('replace');
+  current=step;trail=validTrail(event.data.trail,step)?event.data.trail:loadTrail();remember('replace');
 });
 function geometry(){
   // Some browsers report the popup dimensions as its entire screen.
@@ -566,6 +631,7 @@ function restoreMain(message=''){
   clearInterval(watchPanel);clearTimeout(autoFallback);companion=null;
   el('standby').hidden=true;el('workspace').hidden=false;
   try{current=byId(localStorage.getItem(key))||current}catch{}
+  trail=loadTrail();
   opened='';pendingPanel=false;
   remember('replace');render();
   if(message)el('notice').textContent=message;
@@ -634,7 +700,7 @@ button.addEventListener('click',event=>{
     go(byId(jump[current.id])||steps[steps.indexOf(current)+1]);
   }
 });
-button.addEventListener('keydown',e=>{if(e.repeat)e.preventDefault()});
+for(const control of [button,previous])control.addEventListener('keydown',e=>{if(e.repeat && [' ','Enter'].includes(e.key))e.preventDefault()});
 already.addEventListener('change',label);
 for(const id of ['leavePay','openOutside','retrySite'])el(id).addEventListener('change',label);
 el('help').addEventListener('toggle',()=>{
@@ -646,9 +712,9 @@ guide.addEventListener('cancel',e=>e.preventDefault());
 window.addEventListener('popstate',e=>{
   const step=byId(e.state?.guide);
   if(step){
-    current=step;blocked=false;
-    if(current.site && refs[current.site]?.closed)opened='';
-    remember('replace');render();
+    const back=e.state.back;
+    revisit(step,validTrail(e.state.trail,step)?e.state.trail:trail.slice(0,Math.max(0,trail.lastIndexOf(step.id))));
+    if(back)history.replaceState({...history.state,back:true},'');
   }
 });
 // A closed tab should never leave the user stranded with a confirm button.
@@ -665,6 +731,12 @@ if(panel){
   document.title='左侧指引 · 开物鲸落';
   current=byId(handoff.get('left'))||current;
   if(location.hash.startsWith('#step-'))current=byId(location.hash.slice(6))||current;
+}
+trail=demo && !panel?[]:loadTrail();
+if(panel && opener){
+  try{const parentTrail=opener.history.state?.trail;
+    if(opener.history.state?.guide===current.id && validTrail(parentTrail,current))trail=parentTrail;
+  }catch{}
 }
 pendingPanel=computer && !panel && isGate() && current.site!=='buddy';
 if(computer)remember('replace');
