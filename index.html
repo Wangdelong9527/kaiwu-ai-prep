@@ -73,7 +73,8 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #appleHelp ol{margin:12px 0;padding-left:23px}
 #appleHelp li+li{margin-top:7px}
 #appleHelp p{color:#884515}
-#appleHelp a{display:inline-block;margin-top:10px;color:#1853ba}
+#winInstallHelp p{margin-top:10px}
+#winInstallHelp a,#appleHelp a{display:inline-block;margin-top:10px;color:#1853ba}
 #stepNav{display:grid;grid-template-columns:minmax(106px, 36%) minmax(0,1fr);gap:12px;margin-top:18px}
 #stepNav button{margin:0;min-width:0;gap:7px;line-height:1.35;min-height:50px;padding:8px 10px}
 #previous{background:#f0f5ff;color:#2055b4;border:1px solid #cbddfa;box-shadow:none}
@@ -136,6 +137,16 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #memberCheck{padding:11px 12px;background:#eff5ff;border-radius:10px;color:#193866;font-size:15px}
 #memberCheck input{flex-shrink:0}
 #primary:disabled{box-shadow:none;background:#dfe6f2;color:#58677d;cursor:not-allowed;transform:none}
+
+#osPicker{display:inline-flex;gap:2px;background:#e5eefc;border-radius:11px;padding:3px;box-shadow:inset 0 0 0 1px #ccdcf4}
+#osPicker label{position:relative;margin:0;display:block}
+#osPicker input{position:absolute;width:100%;height:100%;opacity:0;inset:0;cursor:pointer}
+#osPicker span{display:block;color:#485b76;min-width:56px;padding:5px 11px;border-radius:8px;font-size:14px;font-weight:560;text-align:center}
+#osPicker input:checked+span{background:#fff;color:#1454ca;box-shadow:0 1px 4px #12326024;font-weight:700}
+#osPicker input:focus-visible+span{outline:2px solid #306ae7}
+#pickIntro{font-size:14px;font-weight:600;color:var(--blue)}
+#mobilePreview{display:block;margin-top:16px;font-size:15px;color:#1957c9}
+@container(max-width:360px){#osPicker span{min-width:46px;padding-inline:8px;font-size:13px}header:has(#osPicker:not([hidden])){margin-inline:15px}header:has(#osPicker:not([hidden])) img{width:84px}}
 </style>
 
 
@@ -145,8 +156,14 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 <noscript>请打开浏览器的 JavaScript 功能，然后刷新本页。</noscript>
 <main id="workspace">
 <dialog id="guide" aria-labelledby="title" aria-describedby="tip">
-<header><img width="106" height="29" decoding="async" src="web/logo.svg" alt="开物鲸落"><span id="guideName">AI 工作坊课前指引</span></header>
+<header><img width="106" height="29" decoding="async" src="web/logo.svg" alt="开物鲸落"><span id="guideName">AI 工作坊课前指引</span>
+  <div id="osPicker" role="radiogroup" aria-label="选择上课电脑系统" hidden>
+    <label><input type="radio" name="guideOS" value="windows"><span>Windows</span></label>
+    <label><input type="radio" name="guideOS" value="mac"><span>Mac</span></label>
+  </div>
+</header>
 <section>
+  <div id="pickIntro" hidden>请选择上课电脑的系统</div>
   <div id="rail"></div>
   <div id="status"><strong id="phase"></strong><span id="counter"></span></div>
   <figure id="picture" hidden>
@@ -162,6 +179,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   <div id="context"><span id="where"></span><strong id="sample"></strong></div>
   <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
   <p id="policy" hidden>中国大陆不在 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noreferrer noopener">OpenAI 支持地区</a>内，账号可能受限。请先确认再付款。</p>
+  <a id="mobilePreview" href="?preview=walk" hidden>先在手机上预览电脑操作步骤 ›</a>
   <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
   <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
   <nav id="stepNav" aria-label="步骤导航">
@@ -172,6 +190,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   <p id="notice" role="status"></p>
   <details id="help"><summary id="question">遇到问题？</summary>
   <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>查看手机验证与接码说明 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
+  <div id="winInstallHelp" hidden><p>请在上课用的 Windows 电脑上打开官网。如果直接跳到 Microsoft Store，找到 OpenAI 发布的 ChatGPT，按提示安装。</p><a href="https://learn.chatgpt.com/docs/app/windows" target="_blank" rel="noopener noreferrer">查看 Windows 官方安装说明 ↗</a></div>
   <div id="appleHelp" hidden>
     <ol>
       <li>先从「应用程序」尝试打开 Polaris。</li>
@@ -211,9 +230,24 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 </dialog>
 <script>
 'use strict';
-const mac = /^mac/i.test(navigator.userAgentData?.platform || navigator.platform);
-const windowsPC = /^win/i.test(navigator.userAgentData?.platform || navigator.platform);
-const computer = (mac || windowsPC) && !(/Android|iPhone|iPad/i.test(navigator.userAgent) || (mac && navigator.maxTouchPoints > 1));
+// Guide selection is local to this tab. Browser instructions follow the actual browser.
+const navPlatform=navigator.userAgentData?.platform||navigator.platform||'';
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (/^mac/i.test(navPlatform) && navigator.maxTouchPoints>1);
+const detectedOS=isMobile?'':/^win/i.test(navPlatform)?'windows':/^mac/i.test(navPlatform)?'mac':
+  /Windows NT/i.test(navigator.userAgent)?'windows':/Macintosh/i.test(navigator.userAgent)?'mac':'';
+const validOS=value=>value==='mac'||value==='windows';
+const osUrl=new URL(location.href);
+const osPreview=osUrl.searchParams.get('preview');
+const onTour=['client','copy','plans','walk'].includes(osPreview);
+const osKey='kaiwu-guide-os-'+(osPreview||'main');
+let preferredOS='';
+try{preferredOS=sessionStorage.getItem(osKey)||''}catch{}
+const requestedOS=new URLSearchParams(osUrl.hash.slice(1)).get('os')||osUrl.searchParams.get('os');
+let selectedOS=validOS(requestedOS)?requestedOS:validOS(preferredOS)?preferredOS:detectedOS;
+let mac=selectedOS==='mac', windowsPC=selectedOS==='windows';
+let computer=!!selectedOS && (!isMobile||onTour);
+const safariBrowser=/Safari/i.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|CriOS|FxiOS/i.test(navigator.userAgent);
 const shopBase='https://xiaoyaoshijie.com/r/F5F1C2';
 const sites = {
   shop:['清风无限首页',shopBase],
@@ -224,16 +258,17 @@ const sites = {
   chat:['ChatGPT 官网','https://chatgpt.com/'],
   download:['ChatGPT 下载页','https://chatgpt.com/download/'],
 };
+const network = '注册魔法上网', connect='连接网络', login='登录 ChatGPT', app='安装桌面端', code='进入 Codex';
+const topup='ChatGPT 会员';
+const tracks = [network,connect,login,topup,app,code];
+function buildSteps(mac){
 const steps = [];
 let phase, where, site;
 function group(name,location,url){phase=name;where=location;site=url}
 function step(id,title,tip,sample,confirm,help='',option=null){
   steps.push({id,phase,where,site,title,tip,sample,confirm,help,option});
 }
-const network = '注册魔法上网', connect='连接网络', login='登录 ChatGPT', app='安装桌面端', code='进入 Codex';
-const topup='ChatGPT 会员';
-const tracks = [network,connect,login,topup,app,code];
-const installTip=mac?'在访达里点「下载」，双击刚下载的 .dmg 文件。':'在文件资源管理器里点「下载」，双击刚下载的安装程序。';
+const installTip=mac?'在访达里点「下载」，双击刚下载的 .dmg 文件。':'在浏览器里按 Ctrl + J，打开刚下载的 ChatGPT 安装程序。若已进入微软商店，直接继续。';
 const fromMenu=mac?'访达 → 应用程序':'开始菜单';
 const downloadHelp=mac?'在浏览器右上角点下载箭头，确认文件已下完。若没有文件，回到官网下载页重新下载。':'按 Ctrl + J 查看下载记录。若安装被单位电脑限制，请让管理员协助。';
 const accountHelp='请用注册时的方式登录。以前用 Google 或 Apple 登录的同学，继续点同一个账号按钮。';
@@ -259,15 +294,15 @@ step('polaris','填入北极星注册邮箱','用刚才注册的邮箱。如果�
 step('loginpw','输入北极星密码','填刚才为北极星设置的密码，别填邮箱密码。','密码','密码已填好','忘记密码时，点下方的「忘记密码？」。');
 step('loginbtn','点密码框下方的「登录」','等到页面显示自己的北极星账户，再回来确认。','登录','我已进入账户首页','若密码错误，检查是否使用了北极星的密码。可以在登录页找回密码。');
 group(connect,'上课电脑');
-step('system','确认上课电脑能安装应用',mac?'点苹果菜单 →「关于本机」。使用 ChatGPT 桌面版需要 macOS 14 或更高版本。':'打开「设置 → 系统 → 关于」。请使用 Windows 10（内部版本 17763 或更高）或 Windows 11。',mac?'macOS 14 或更高版本':'Windows 10 / 11','系统符合要求','公司电脑若限制安装，请先联系管理员。',['这台电脑已安装北极星 Polaris','polOpen','直接打开 Polaris']);
+step('system','确认上课电脑能安装应用',mac?'点苹果菜单 →「关于本机」。使用 ChatGPT 桌面版需要 macOS 14 或更高版本。':'按 Win + I，打开「系统 → 关于」，确认电脑是 Windows 10 或 11。安装要求以新版应用下载页为准。',mac?'macOS 14 或更高版本':'Windows 10 / 11','系统符合要求','公司电脑若限制安装，请先联系管理员。',['这台电脑已安装北极星 Polaris','polOpen','直接打开 Polaris']);
 group(connect,'北极星','account');
 step('polDownload','找到「官方客户端」','在北极星「仪表盘」向下滚动，找到「官方客户端」这一排图标。','官方客户端','我看到了系统选项','若只看到登录页，请用刚才注册的北极星账号登录。',['已经下载好 Polaris 安装包','polFile','打开安装包']);
 step('polPick','点「'+(mac?'macOS':'Windows')+'」','在「官方客户端」里选择'+(mac?'苹果标志下的 macOS':'Windows 图标')+'，等浏览器下载完成。',mac?'macOS':'Windows','下载已完成',downloadHelp);
 group(connect,'下载文件夹');
-step('polFile','打开 Polaris 安装包',mac?'在访达的「下载」文件夹里，双击刚下载的 Polaris 磁盘映像。':'按 Ctrl + J 找到从北极星官网下载的 Polaris 安装包，打开它。',mac?'Polaris · .dmg':'Polaris 安装包','安装窗口已打开',downloadHelp,['电脑上已经安装了 Polaris','polOpen','直接打开 Polaris']);
-step('polInstall','安装北极星客户端',mac?'将 Polaris 拖到 Applications（应用程序）文件夹，等复制完成。':'按安装窗口提示完成安装。若要求管理员权限，请联系电脑管理员。',mac?'Polaris → 应用程序':'安装 Polaris','已安装 Polaris',mac?openMacHelp:openWinHelp);
+step('polFile','打开 Polaris 安装包',mac?'在访达的「下载」文件夹里，双击刚下载的 Polaris 磁盘映像。':'在 Edge 或 Chrome 按 Ctrl + J，找到从北极星官网下载的 Polaris 安装包，点「打开文件」。',mac?'Polaris · .dmg':'Polaris 安装包','安装窗口已打开',downloadHelp,['电脑上已经安装了 Polaris','polOpen','直接打开 Polaris']);
+step('polInstall','安装北极星客户端',mac?'将 Polaris 拖到 Applications（应用程序）文件夹，等复制完成。':'按安装向导提示点「安装」，完成后点「完成」。如果要求管理员权限，请联系电脑管理员。',mac?'Polaris → 应用程序':'安装 Polaris','已安装 Polaris',mac?openMacHelp:openWinHelp);
 group(connect,fromMenu);
-step('polOpen','打开 Polaris',mac?'在访达里打开「应用程序」，双击 Polaris。不要从安装盘里运行。':'从「开始」菜单搜索 Polaris，打开北极星客户端。','Polaris','已看到客户端窗口',mac?openMacHelp:openWinHelp);
+step('polOpen','打开 Polaris',mac?'在访达里打开「应用程序」，双击 Polaris。不要从安装盘里运行。':'按键盘上的 Windows 徽标键，输入 Polaris，点搜索结果里的应用。','Polaris','已看到客户端窗口',mac?openMacHelp:openWinHelp);
 group(connect,'北极星客户端');
 step('polLogin','登录北极星客户端','用刚才注册的北极星账号登录 Polaris。已登录的同学请核对账号。','北极星账号','已进入客户端','请使用北极星的登录信息。忘记密码时，回北极星官网登录页找回。');
 group(connect,'北极星','account');
@@ -313,12 +348,12 @@ step('submitcode','在兑换页确认兑换','核对无误后按兑换页提示�
 group(topup,'ChatGPT 官网','chat');
 step('arrival','确认会员已生效','在 ChatGPT 点头像 → 设置，核对上课账号和当前套餐。仅有付款记录不能确认会员已生效。','课前必选','确认并继续','若尚未生效，请回原订单查进度，不要重复付款。使用免费账号请返回开通会员。');
 group(app,'chatgpt.com','download');
-step('download','下载 ChatGPT 桌面版','在桌面版区域点 '+(mac?'macOS':'Windows')+' 下载按钮。Codex 在这个应用里。',mac?'Download for macOS':'Download for Windows','下载已完成',downloadHelp);
+step('download','下载 ChatGPT 桌面版',mac?'点「Download for macOS」，下载含 Codex 的新版 ChatGPT。':'点「Download for Windows」，下载含 Codex 的新版 ChatGPT。若进入 Microsoft Store，请继续。',mac?'Download for macOS':'Download for Windows','下载已完成',downloadHelp);
 group(app,'下载文件夹');
 step('installer','打开 ChatGPT 安装包',installTip,mac?'ChatGPT.dmg':'ChatGPT 安装程序','安装窗口已打开',downloadHelp);
-step('install','安装 ChatGPT',mac?'把 ChatGPT 图标拖到右边的 Applications 文件夹，等复制完成。':'按安装提示完成安装。若跳到微软商店，认准发布者 OpenAI，点「安装」。',mac?'ChatGPT → 应用程序':'安装 ChatGPT','ChatGPT 已安装');
+step('install','安装 ChatGPT',mac?'把 ChatGPT 图标拖到右边的 Applications 文件夹，等复制完成。':'按安装程序提示完成安装。若在 Microsoft Store，认准发布者 OpenAI，点「获取」或「安装」。',mac?'ChatGPT → 应用程序':'发布者 · OpenAI','ChatGPT 已安装',mac?downloadHelp:'如果公司电脑禁用了 Microsoft Store，请联系管理员。不要安装同名的第三方应用。');
 group(app,fromMenu);
-step('open','打开电脑上的 ChatGPT','在「'+fromMenu+'」中点 ChatGPT 图标。','ChatGPT','已看到桌面应用');
+step('open','打开电脑上的 ChatGPT',mac?'在「访达 → 应用程序」中打开新版 ChatGPT，别选 ChatGPT Classic。':'按 Windows 徽标键，搜索 ChatGPT，打开新版应用。若同时出现 ChatGPT Classic，请选 ChatGPT。','ChatGPT','已看到桌面应用');
 group(app,'ChatGPT 桌面端');
 step('desktop','在应用里点「登录」','点「继续登录」或「Sign in with ChatGPT」，等待登录页打开。','登录','登录页已打开',accountHelp,['桌面端已登录上课账号','switch','继续进入 Codex']);
 step('allow','用刚才的上课账号登录','在浏览器里核对账号后继续。如果询问是否打开 ChatGPT 或 Codex，请点「打开」。','打开 ChatGPT','已回到桌面应用','如果浏览器显示成功但软件没有打开，请切回应用。仍显示登录时，重新点登录并允许打开应用。');
@@ -331,6 +366,10 @@ step('new','点「新对话」','它在左侧栏顶部，英文界面叫 New cha
 step('compose','点一下任务输入框','先看左上角是否写着 Codex，再点任务输入框。光标闪烁且没有登录或权限提示时，再点下一步。无需发送。','│　描述你的任务','我已进入 Codex，能输入','若显示登录、权限或额度提示，请先核对上课账号和当前工作区，按提示处理后再确认。');
 step('ready','课前准备已完成','你已确认可以在 Codex 新对话里输入。上课时请带上这台电脑和充电器。','✓　Codex 已就绪','');
 
+return steps;
+}
+const steps=buildSteps(mac);
+
 </script>
 <script>
 'use strict';
@@ -338,7 +377,7 @@ step('ready','课前准备已完成','你已确认可以在 Codex 新对话里�
 // [image, caption, focus rectangle, preview left/top/width, arrow direction]
 const registerField=(text,y)=>['start',text,[399,y,322,45],[354,y-112,412],'down'];
 const accountField=(text,y)=>['polaris',text,[399,y,322,45],[354,y-112,412],'down'];
-const examples={
+function buildExamples(mac){return {
   plan:['pol-overview','查看自己的剩余流量',[89,238,174,68],[0,76,837],'down'],
   packs:['pol-overview','点顶部的商店',[911,23,143,80],[633,0,864],'up'],
   kind:['pol-plans','按周期计费点这里',[189,28,146,81],[0,0,704],'up'],
@@ -380,11 +419,12 @@ const examples={
   download:[mac?'download':'pcdownload','点桌面版下载按钮',[592,404,mac?171:181,44],[540,293,460],'down'],
   install:mac?['install.jpg','把左边的图标拖到右边',[780,412,264,244],[201,255,916],'drag']:null,
   desktop:['desktop','点「继续登录」',[26,269,411,65],[0,118,463],'down'],
-  switch:['select-codex','点左上角的名称',[8,56,108,33],[0,0,256],'left'],
+  switch:['select-codex','点左上角的名称',[8,56,108,33],[0,mac?0:42,256],'left'],
   choose:['select-codex','点第二项 Codex',[16,147,144,46],[0,101,256],'left'],
   new:['new','在侧栏点新对话',[17,119,110,39],[0,35,390],'left'],
   compose:['compose','点这里，检查输入光标',[32,172,399,55],[0,0,473],'down'],
-};
+};}
+let examples=buildExamples(mac);
 const sitePreview={shop:"shop",orders:"orders",redeem:"redeem",register:'intro',account:'polaris',chat:'check',download:'download'};
 const examplesByPass={format:"format",packs:"packs",once:"once",shop:"shop",redeem:"redeem",check:'check',polaris:'existing',new:'new',switch:'switch'};
 const picNode=id=>document.getElementById(id);
@@ -400,7 +440,8 @@ function paint(container,entry,wide){
   frame.onload=()=>{
     if(frame.parentNode!==container)return;
     const W=frame.naturalWidth,H=frame.naturalHeight;
-    const [left,top,width,height]=wide?[0,0,W,H]:[cx,cy,cw,cw*.52];
+    const trim=!mac && source==='select-codex'?42:0;
+    const [left,top,width,height]=wide?[0,trim,W,H-trim]:[cx,cy,cw,cw*.52];
     const scale=wide?Math.max(width/786,height/620,.65):width/400;
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox',[left,top,width,height].join(' '));
@@ -420,7 +461,7 @@ function paint(container,entry,wide){
       '<g transform="translate('+tx+' '+ty+') rotate('+angle+') scale('+scale+')" stroke-linecap="round" stroke-linejoin="round" fill="none">'+
       '<path d="'+arrow+'" stroke="white" stroke-width="9"/><path d="'+arrow+'" stroke="#e71930" stroke-width="5.5"/></g>';
     container.append(svg);
-    if(wide)container.style.width='min(92vw, '+(73*W/H)+'dvh, '+Math.min(1250,W*2)+'px)';
+    if(wide)container.style.width='min(92vw, '+(73*width/height)+'dvh, '+Math.min(1250,W*2)+'px)';
     container.classList.add('loaded');
   };
   frame.onerror=()=>{
@@ -608,15 +649,26 @@ function render(){
   if(!trail.length && current.id!=='start')trail=defaultTrail(current);
   const s=current, gate=isGate(), config=gates[s.site], opt=option(), last=s.id==='ready';
   guide.dataset.step=s.id;
+  const canPick=!isMobile||tour;
+  const showPicker=canPick && (!computer || s.id==='start' ||
+    ['system','polDownload','polPick','polFile','polInstall','polOpen','polLogin','polConnect'].includes(s.id) ||
+    s.phase===app || (s.phase===code && !last));
+  el('osPicker').hidden=!showPicker;
+  el('guideName').hidden=showPicker && !demo;
+  el('mobilePreview').hidden=!isMobile||tour;
+  el('pickIntro').hidden=computer||!canPick;
+  for(const radio of el('osPicker').querySelectorAll('input'))radio.checked=radio.value===selectedOS;
+  for(const id of ['rail','status','save'])el(id).hidden=!computer;
   if(el('phoneDialog').open)el('phoneDialog').close();
   el('phoneHelp').hidden=!computer||gate||!phoneSteps.has(s.id);
   guide.dataset.preview=String(demo);
-  el('guideName').textContent=walkthrough?'课前指引 · 演练模式':demo?'课前指引 · 预览':panel?'工作坊 · 左侧指引':'AI 工作坊课前指引';
+  el('guideName').textContent=showPicker&&demo?(walkthrough?'演练':'预览'):walkthrough?'课前指引 · 演练模式':demo?'课前指引 · 预览':panel?'工作坊 · 左侧指引':'AI 工作坊课前指引';
   el('tryAgain').hidden=tour||gate||!recoverySites.has(s.site);
   el('retryText').textContent='重新打开'+(retryName[s.site]||'网页')+'，保留当前步骤';
   el('retrySite').checked=false;
   const openProblem=mac && ['polInstall','polOpen'].includes(s.id);
   el('appleHelp').hidden=!openProblem;
+  el('winInstallHelp').hidden=!windowsPC||!['download','installer','install'].includes(s.id);
   el('existingMember').hidden=!computer || s.id!=='subscription';
   el('memberCheck').hidden=!computer || s.id!=='arrival' || gate || tour;
   el('memberActive').checked=false;
@@ -651,6 +703,8 @@ function render(){
     }
   }
   if(openProblem)el('question').textContent='Mac 打不开 Polaris？';
+  if(windowsPC && ['polOpen','polInstall'].includes(s.id))el('question').textContent='Windows 无法安装或打开？';
+  if(windowsPC && s.id==='download' && !gate)el('question').textContent='没找到 Windows 版？';
   if(!gate && ['polDownload','polPick'].includes(s.id)){
     el('question').textContent='没找到下载入口？';
     el('answer').textContent='请在北极星网页顶部点「仪表盘」，往下找「官方客户端」。已下载的同学可在上一项勾选跳过。';
@@ -683,11 +737,12 @@ function render(){
   el('stepNav').hidden=!computer;
   button.hidden=!s.confirm || (tour && s.id===(walkthrough?'ready':previewId==='plans'?'format':'polConnect'));
   if(!gate && s.site && dock){
-    el('answer').textContent += mac?' 如果网页被挡住，在 Safari 的「窗口」菜单中点刚打开的页面。':' 如果网页被挡住，按 Alt + Tab 回到刚才的页面。';
+    el('answer').textContent += mac?' 若网页被挡住，请从浏览器「窗口」菜单切回它。':' 若网页被挡住，按 Alt + Tab 切回操作窗口。';
   }
   if(!computer){
-    el('title').textContent='请用上课的电脑打开';
-    el('tip').textContent='在 Mac 或 Windows 电脑上打开这个网址，才能安装并进入桌面版 Codex。';
+    el('title').textContent=canPick?'你的上课电脑是哪一种？':'请用上课的电脑打开';
+    el('tip').textContent=canPick?'上方选择 Windows 或 Mac，即可查看对应操作。其他系统请先向助教确认兼容性。':'请在上课用的 Windows 或 Mac 电脑打开这个网址。手机可以先看图解。';
+    el('context').hidden=true;
     el('where').textContent='课前指引';el('sample').textContent='Mac / Windows';
     for(const id of ['rail','status','primary','option','help','save'])el(id).hidden=true;
   }
@@ -730,7 +785,7 @@ function label(){
     if(current.site==='shop')el('tip').textContent='在右侧打开第三方网站「清风无限」。图中套餐和金额仅供参考。';
     if(resumeForm())el('tip').textContent='已保留这一步。开启分屏后，可继续使用之前的注册页。';
   }
-  if(current.id==='start' && isGate() && !resumeForm()){
+  if(computer && current.id==='start' && isGate() && !resumeForm()){
     el('title').textContent=jump?'检查现有网络':'先打开北极星';
     if(jump)el('tip').textContent=pendingPanel?'分屏后直接打开 ChatGPT，确认能否看到登录入口。':'直接打开 ChatGPT 检查连接，跳过网络注册和购买。';
     else if(!pendingPanel)el('tip').textContent='看到「创建账户」后，回到这张卡片继续。';
@@ -762,10 +817,11 @@ const panel=handoff.has('left')||new URL(location.href).searchParams.get('panel'
 const wideScreen=()=>computer;
 let companion=null, pendingPanel=false, watchPanel, autoFallback;
 const notifyParent=()=>{try{
-  if(panel && opener && !opener.closed)opener.postMessage({type:'guide-ready',step:current.id,trail},location.origin);
+  if(panel && opener && !opener.closed)opener.postMessage({type:'guide-ready',step:current.id,trail,os:selectedOS},location.origin);
 }catch{}};
 window.addEventListener('message',event=>{
   if(!companion || event.source!==companion || event.origin!==location.origin || event.data?.type!=='guide-ready')return;
+  if(validOS(event.data.os) && event.data.os!==selectedOS)changePlatform(event.data.os,false);
   const step=byId(event.data.step);
   if(!step)return;
   clearTimeout(autoFallback);
@@ -788,13 +844,13 @@ function geometry(){
 }
 function popupWarning(){
   blocked=true;
-  el('notice').textContent='浏览器拦截了窗口。请再点一次，或在 Safari 的「设置 → 网站 → 弹出式窗口」中允许本页。';
+  el('notice').textContent=mac&&safariBrowser?'窗口被拦截了。请在 Safari「设置 → 网站 → 弹出式窗口」中允许本页，再点一次。':'窗口被拦截了。点地址栏旁的弹窗拦截图标，允许本页打开窗口后再试。';
 }
 function beginSplit(){
   const url=new URL(location.href);
   remember('replace');
   // Use a fragment to reuse the initial response on slow connections.
-  const state=new URLSearchParams({left:current.id});
+  const state=new URLSearchParams({left:current.id,os:selectedOS});
   if(already.checked && option())state.set('choice',option()[1]);
   url.hash=state.toString();
   try {companion=window.open(url.href,'_blank',geometry().guide)}catch{}
@@ -944,6 +1000,31 @@ el('phoneBack').addEventListener('click',()=>el('phoneDialog').close());
 el('phoneDialog').addEventListener('close',()=>{
   if(el('help').open){el('help').open=false;el('question').focus({preventScroll:true});guide.scrollTop=0}
 });
+function saveOS(){
+  try{sessionStorage.setItem(osKey,selectedOS)}catch{}
+  const url=new URL(location.href);
+  if(url.searchParams.has('os')){
+    url.searchParams.set('os',selectedOS);
+    try{history.replaceState(history.state,'',url.href)}catch{}
+  }
+}
+function changePlatform(value,redraw=true){
+  if(!validOS(value)||value===selectedOS||(isMobile&&!tour))return;
+  const oldId=current.id,wasComputer=computer;
+  const checked=already.checked,confirmed=el('memberActive').checked;
+  selectedOS=value; mac=value==='mac';windowsPC=!mac;computer=true;
+  steps.splice(0,steps.length,...buildSteps(mac));
+  examples=buildExamples(mac);
+  current=byId(oldId);
+  saveOS();
+  if(!redraw)return;
+  if(!wasComputer){pendingPanel=!panel&&isGate();remember('replace')}
+  render();
+  if(checked&&option()){already.checked=true;label()}
+  if(confirmed&&!el('memberCheck').hidden){el('memberActive').checked=true;button.disabled=false}
+}
+el('osPicker').addEventListener('change',event=>changePlatform(event.target.value));
+if(computer&&validOS(requestedOS))saveOS();
 if(computer)remember('replace');
 guide.open=true;
 render();
