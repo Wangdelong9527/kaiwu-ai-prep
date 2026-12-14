@@ -188,11 +188,15 @@ step('polaris','填入北极星注册邮箱','用刚才注册的邮箱。如果�
 step('loginpw','输入北极星密码','填刚才为北极星设置的密码，别填邮箱密码。','密码','密码已填好','忘记密码时，点下方的「忘记密码？」。');
 step('loginbtn','点密码框下方的「登录」','等到页面显示自己的北极星账户，再回来确认。','登录','我已进入账户首页','若密码错误，检查是否使用了北极星的密码。可以在登录页找回密码。');
 group(connect,'北极星','account');
-step('plan','查看网络订阅','在北极星账户首页查看有效期和剩余流量。没有可用订阅，请勾选下面一项。','我的订阅','订阅有效且有流量','这是网络服务，和 ChatGPT 会员分开。若已有可用网络，可以直接用现有连接。',['还没有可用的网络订阅','packs','查看开通步骤']);
-step('packs','找到网络套餐','在北极星账户里找套餐或订阅购买入口，查看可用套餐。','套餐列表','我看到了套餐','若找不到入口，请在账户内查看使用教程或联系北极星客服。');
-step('terms','核对套餐和费用','核对服务期限、流量、总价和续费方式。确认自己需要且接受条款后再继续。','期限 · 流量 · 总价','已核对，我决定开通','如果你已经能正常打开 ChatGPT，无需重复购买。');
-step('activate','在北极星完成开通','按订单页提示自行付款。完成后回到账户首页，查看有效期和剩余流量。','我的订阅','已生效且有可用流量','已扣款但还没生效时，查看订单状态并联系该站客服，不要重复付款。');
-step('format','找到订阅链接','在订阅区域找「复制订阅链接」或「一键订阅」。确认有适用于 Clash 的配置，先别关闭网页。','Clash 订阅','我找到了订阅入口','不同版本的入口名称可能有差异。若没有 Clash 格式，请先看北极星账户内的使用教程确认兼容性。');
+step('plan','先看「剩余流量」','在北极星「仪表盘」查看流量和到期时间。没有套餐、已过期或流量用完，请勾选下方选项。','剩余流量','我有可用流量','图中斜纹遮住了个人数据。以你自己页面的数字为准。网络套餐与 ChatGPT 会员分开。',['还没有可用的网络订阅','packs','查看开通步骤']);
+step('packs','点顶部的「商店」','「商店」在「仪表盘」右边。打开后往下滚动，找到「全部」「周期性」「一次性」。','商店','我看到了套餐列表','已经有可用订阅时，可以点上一步，直接进入客户端准备。');
+step('kind','选择套餐类型','按月、按季等计费，请点「周期性」。想看「一次性」套餐，请勾选下面一项，再按图操作。','周期性 / 一次性','我已点「周期性」','两类套餐的期限和流量规则可能不同，请先看清原站说明。截图中的价格只作示例。',['我想看一次性套餐','once','查看一次性套餐']);
+step('cycle','选好计费周期','在套餐卡片里点你需要的周期，例如「月付」。选中后查看价格变化。','选择计费周期','计费周期已选好','图片用月付示范，按自己的需要选择。点图放大可以查看完整的周期列表。');
+step('once','点「一次性」','点「周期性」右边的「一次性」，查看可选套餐的流量和期限说明。','一次性','我看到了单次计费的套餐');
+step('terms','核对流量、期限和金额','以你页面里的套餐为准。核对总价、流量和使用期限，看清续费规则，确实需要再购买。','套餐费用','我已核对并决定购买','配图为当时的商店界面，价格和库存可能变化。');
+step('buyNetwork','在所选套餐下点「购买」','找到你选的套餐卡片，点右下角的「购买」。先核对页面显示的订单信息。','购买','已查看购买信息','如果提示更换套餐会清空已有权益，请先确认是否接受，不要重复购买。');
+step('activate','按订单提示自行付款','核对最终金额，决定购买后在北极星完成支付。看到支付成功，再回顶部点「仪表盘」。','返回仪表盘','已付款并回到仪表盘','如果已经扣款但仍未生效，请先核对订单或联系北极星客服，不要再次付款。');
+step('format','确认套餐可用','在「仪表盘」核对剩余流量。现在先安装并打开 Clash Verge，暂时不要生成订阅链接。','剩余流量','已确认套餐可用','生成链接后只有短时间可以导入。请保留北极星网页，稍后还会用到。');
 group(connect,'Clash Verge Rev','client');
 step('getclient','找到适合电脑的版本',mac?'在「下载地址」下找到 macOS。点左上角苹果菜单 →「关于本机」，查看芯片。':'在「下载地址」下找到 Windows 正常版本。打开「设置 → 系统 → 关于」查看系统类型。',mac?'macOS':'Windows','我已确认电脑型号','如果下载页打不开，先到北极星账户的使用教程中查找适用的 Clash Verge Rev 安装包。');
 step('clientfile','下载 Clash Verge Rev',mac?'M 系列点「Apple M芯片」，Intel 处理器点「Intel芯片」。等下载结束。':'x64 电脑点「64位」，ARM 电脑点「ARM64」。等下载结束。',mac?'Clash Verge · .dmg':'Clash Verge · .exe','客户端已下载',downloadHelp);
@@ -201,10 +205,14 @@ step('clientopen','打开客户端安装包',installTip,mac?'Clash Verge · .dmg
 step('clientinstall','安装 Clash Verge',mac?'把 Clash Verge 图标拖到右边的 Applications 文件夹，等复制完成。':'按安装窗口提示逐步安装，直到显示安装完成。',mac?'Clash Verge → 应用程序':'安装 Clash Verge','安装已完成');
 step('runclient','打开 Clash Verge','在「'+fromMenu+'」中找到并打开 Clash Verge。','Clash Verge','我已看到客户端');
 group(connect,'北极星','account');
-step('copy','复制订阅链接','回北极星的订阅区域，点复制 Clash 订阅链接。只把链接粘贴到自己的客户端。','复制订阅链接','链接已复制','请复制配置链接，别复制浏览器顶部的账户网址。');
+step('openImport','点「导入订阅」','确认 Clash Verge 已打开。回到北极星「仪表盘」，点流量卡片下方的「导入订阅」。','导入订阅','我看到了「限次订阅」','如果还没打开客户端，先点上一步。已经生成且倒计时还在时，请直接使用现有链接。',['已生成，页面正在倒计时','device','直接去复制']);
+step('limits','先看清导入时限','本次页面提示，生成后 4 分钟内只能导入 1 次，每天最多生成 3 次。请以你的弹窗为准。','限次订阅','客户端已打开，可以马上导入','只在自己的客户端使用。不要发给别人、发到群里，或粘贴到第三方转换网站。');
+step('generate','点「确认并生成」','准备好后只点一次。看到倒计时就继续，已经在倒计时请勿重复生成。','确认并生成','我看到了倒计时','用完次数时请按原站提示等待或联系站点客服。回看指引不会消耗次数。');
+step('device','选择「'+(mac?'MacOS':'Windows')+'」','在「限次订阅」区域点自己的电脑系统。已经选中就继续，不用点下面的应用图标。',mac?'MacOS':'Windows','系统已选好');
+step('copy','点「复制订阅链接」','点「限次订阅」区域右下方的「复制订阅链接」，随即切到 Clash Verge。不要复制浏览器地址栏。','复制订阅链接','订阅链接已复制','链接仅供本人使用。复制后不要再复制其他文字，在倒计时结束前粘贴并导入。');
 group(connect,'Clash Verge');
 step('paste','把链接粘贴到客户端','打开 Clash Verge 左边的「订阅」，点顶部输入框，按 '+(mac?'⌘ + V':'Ctrl + V')+'。','订阅　→　输入链接','链接已粘贴');
-step('import','点「导入」','等订阅列表出现一张新的配置卡片。','导入','我看到了订阅卡片','如果导入失败，请回北极星重新复制有效的 Clash 链接，确认没有多余空格。');
+step('import','点「导入」','在倒计时内点一次「导入」，等订阅列表出现新的配置卡片。','导入','我看到了订阅卡片','先看列表里是否已经出现新卡片。已成功导入就不要重复使用。若已过期，请回北极星确认剩余次数后再决定是否重新生成。');
 step('select','选中刚导入的订阅','点一下新卡片，确认它处于选中状态。','✓　当前订阅','已选中订阅');
 step('route','选择可用线路','点左边的「代理」，在节点列表里选一条可用线路。','代理　→　节点','已选中可用线路','没有线路就回到「订阅」检查配置是否已选中，刷新订阅并核对剩余流量。');
 step('proxy','打开「系统代理」','在「设置」的「系统设置」中打开「系统代理」。部分版本把开关放在首页。','系统代理　开启','开关已打开',proxyHelp);
@@ -273,6 +281,23 @@ step('done','课前准备已完成','你已确认能进入 Codex 和 WorkBuddy�
 const registerField=(text,y)=>['start',text,[399,y,322,45],[354,y-112,412],'down'];
 const accountField=(text,y)=>['polaris',text,[399,y,322,45],[354,y-112,412],'down'];
 const examples={
+  plan:['pol-overview','查看自己的剩余流量',[89,238,174,68],[0,76,837],'down'],
+  packs:['pol-overview','点顶部的商店',[911,23,143,80],[633,0,864],'up'],
+  kind:['pol-plans','按周期计费点这里',[189,28,146,81],[0,0,704],'up'],
+  cycle:['pol-period','选择计费周期，图中以月付为例',[77,426,372,75],[0,164,1150],'down'],
+  once:['pol-once','点一次性筛选',[342,25,179,85],[0,0,780],'up'],
+  terms:['pol-period','核对所选套餐的金额和周期',[67,298,362,100],[0,57,1050],'down'],
+  onceTerms:['pol-once','核对一次性价格与套餐说明',[66,291,438,104],[0,48,1030],'down'],
+  buyNetwork:['pol-period','核对套餐后点购买',[2159,619,205,84],[1602,318,826],'down'],
+  onceBuy:['pol-once','核对套餐后点购买',[2159,450,205,84],[1602,147,826],'down'],
+  activate:['pol-overview','支付后回到仪表盘',[695,18,198,90],[540,0,858],'up'],
+  format:['pol-overview','核对流量，斜纹为隐私遮挡',[86,237,183,77],[0,66,926],'down'],
+  openImport:['pol-overview','点导入订阅，不要点续费套餐',[1007,669,236,86],[721,397,834],'down'],
+  limits:['pol-confirm','先看这条链接能用多久',[49,467,979,97],[4,252,1066],'down'],
+  generate:['pol-confirm','准备好客户端后，只点一次',[834,1025,202,88],[353,789,718],'down'],
+  device:mac?['pol-mac','Mac 电脑选 MacOS',[1435,137,218,85],[961,36,915],'up']:['pol-win','Windows 电脑选 Windows',[1183,137,245,85],[938,36,915],'up'],
+  copy:[mac?'pol-mac':'pol-win','点复制订阅链接',[1789,378,280,96],[1538,79,826],'down'],
+
   shop:['shop-home','在 ChatGPT 下点选购',[187,864,75,46],[10,688,464],'down'],
   package:['shop-product','选自行兑换，图中以 Plus 为例',[56,707,525,84],[4,534,627],'down'],
   buy:['shop-product','点立即购买查看须知',[652,632,324,53],[594,499,438],'down'],
@@ -318,7 +343,7 @@ const examples={
   buddy:['buddy',mac?'点 Mac 图标':'点 Windows 图标',mac?[48,353,108,139]:[172,353,108,139],[0,313,448],'left']
 };
 const sitePreview={shop:"shop",orders:"orders",redeem:"redeem",register:'intro',account:'polaris',chat:'check',client:'getclient',download:'download',buddy:'buddy'};
-const examplesByPass={shop:"shop",redeem:"redeem",check:'check',polaris:'existing',new:'new',switch:'switch'};
+const examplesByPass={packs:"packs",once:"once",device:"device",shop:"shop",redeem:"redeem",check:'check',polaris:'existing',new:'new',switch:'switch'};
 const picNode=id=>document.getElementById(id);
 const viewer=picNode('viewer');
 let selectedExample;
@@ -363,7 +388,8 @@ function paint(container,entry,wide){
 }
 function showExample(s,gate,skip){
   const id=skip?examplesByPass[skip]:gate?sitePreview[s.site]:s.id;
-  const entry=computer && examples[id];
+  const activeId=trail.includes('once')?({terms:'onceTerms',buyNetwork:'onceBuy'}[id]||id):id;
+  const entry=computer && examples[activeId];
   picNode('context').hidden=!!entry;
   picNode('picture').hidden=!entry;
   selectedExample=entry;
@@ -391,13 +417,16 @@ viewer.addEventListener('click',()=>viewer.close());
 const el=id=>document.getElementById(id);
 const guide=el('guide'), button=el('primary'), already=el('already');
 const previewId=new URL(location.href).searchParams.get('preview');
-const demo=previewId==='topup' || previewId==='split';
+const tour=previewId==='plans'||previewId==='copy';
+const demo=tour || previewId==='topup' || previewId==='split';
 const key='kaiwu-workshop-codex-v3'+(demo?'-preview-'+previewId:'');
 const previous=el('previous'), trailKey=key+'-route';
 const byId=id=>steps.find(s=>s.id===id);
 let saved, persistent=true;
 try { saved=localStorage.getItem(key) } catch { persistent=false }
 let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':'start'):byId(saved)||steps[0];
+if(tour)current=byId(previewId==='plans'?'packs':'openImport');
+const purchaseFlow=['packs','kind','cycle','once','terms','buyNetwork','activate'];
 let opened='', dock=false, busy=false, blocked=false;
 const refs={};
 const gates={
@@ -411,7 +440,7 @@ const gates={
   download:['安装 ChatGPT 桌面版','Codex 在 ChatGPT 桌面应用里。请先打开官方下载页。','电脑上已经装好 ChatGPT','open','继续打开桌面应用'],
   buddy:['准备 WorkBuddy','打开官网，找到「立即下载 WorkBuddy」后回来。','电脑上已经装好 WorkBuddy','buddyopen','继续打开 WorkBuddy']
 };
-function isGate(){return !!current.site && opened!==current.site}
+function isGate(){return !tour && !!current.site && opened!==current.site}
 function resumeForm(){
   return isGate() && current.site==='register' && current.id!=='start';
 }
@@ -434,7 +463,7 @@ function loadTrail(){
   }catch{}
   // Older sessions saved only one step. Avoid inserting optional purchases on return.
   const ids=steps.slice(0,steps.indexOf(current)).map(item=>item.id);
-  if(ids.includes('activate'))ids.splice(ids.indexOf('packs'),3);
+  if(ids.includes('activate'))ids.splice(ids.indexOf('packs'),purchaseFlow.length);
   if(ids.includes('arrival'))ids.splice(ids.indexOf('shop'),ids.indexOf('arrival')-ids.indexOf('shop')+1);
   if(ids.includes('othercode') && current.id!=='othercode')ids.splice(ids.indexOf('othercode'),1);
   return ids;
@@ -462,14 +491,14 @@ previous.addEventListener('click',event=>{
   }
 });
 function progress(){
-  const seq=steps.filter(s=>s.phase===current.phase && !['ready','done'].includes(s.id));
-  if(current.phase===connect && !['packs','terms','activate'].includes(current.id)){
-    seq.splice(1,3);
-  }
+  const purchase=purchaseFlow.includes(current.id);
+  const single=current.id==='once'||trail.includes('once');
+  const seq=steps.filter(s=>s.phase===current.phase && !['ready','done'].includes(s.id) &&
+    purchaseFlow.includes(s.id)===purchase && s.id!==(single?'cycle':'once'));
   const n=seq.indexOf(current), last=n<0, extra=current.phase===buddy;
   const bars=extra?[buddy]:current.phase===topup?[network,connect,login,topup,app,code]:tracks;
   el('phase').textContent=last?'已完成':current.phase;
-  el('counter').textContent=current.phase===topup?'按需开通':last?'✓':['packs','terms','activate'].includes(current.id)?'开通订阅 '+n+' / 3':('第 '+(n+1)+' / '+seq.length+' 步');
+  el('counter').textContent=current.phase===topup?'按需开通':last?'✓':purchase?'开通订阅 '+(n+1)+' / '+seq.length:('第 '+(n+1)+' / '+seq.length+' 步');
   const rail=el('rail');
   rail.replaceChildren();
   for(const phase of bars){
@@ -482,7 +511,7 @@ function progress(){
 function render(){
   const s=current, gate=isGate(), config=gates[s.site], opt=option(), last=['ready','done'].includes(s.id);
   guide.dataset.step=s.id;
-  el('tryAgain').hidden=gate||!['register','account'].includes(s.site);
+  el('tryAgain').hidden=tour||gate||!['register','account'].includes(s.site);
   el('retrySite').checked=false;
   const embedded=useFrame && s.id==='buddy' && !gate;
   showFrame(embedded);
@@ -514,15 +543,21 @@ function render(){
     el('question').textContent='北极星打不开怎么办？';
     el('answer').textContent='卡在空白页时，先确认电脑能打开普通网站。若已有代理，请让北极星走直连，或换手机热点再试。看到「用户须知」时，读完点「我知道了」。';
   }
+  if(gate && s.site==='account' && s.phase===connect){
+    el('title').textContent='回到北极星仪表盘';
+    el('tip').textContent='回到刚才的北极星网页。若已退出，请先登录。';
+  }
+  if(s.site==='account' && s.phase===connect && !gate)el('answer').textContent=s.help||'请在自己的北极星网页中操作，点图可放大查看。';
   if(s.phase===topup)el('question').textContent='遇到问题或暂不代充？';
   if(embedded)el('question').textContent='右侧网页没打开？';
   if(gate && !resumeForm() && panel)el('tip').textContent=el('tip').textContent.replace('回到这里继续','回左侧继续');
   el('help').hidden=last;
   el('save').textContent=demo?'单独预览 · 不改变正式进度':(persistent?'进度保存在这台电脑上':'请保持本页打开，当前浏览器无法保存进度');
+  if(tour)el('save').textContent='图解预览 · 不会下单或生成订阅链接';
   previous.disabled=trail.length===0;
   previous.title=trail.length?'返回「'+byId(trail.at(-1)).title+'」':'已是第一步';
   el('stepNav').hidden=!computer;
-  button.hidden=!s.confirm;
+  button.hidden=!s.confirm || (tour && s.id===(previewId==='plans'?'format':'import'));
   if(!gate && s.site && dock){
     el('answer').textContent += mac?' 如果网页被挡住，在 Safari 的「窗口」菜单中点刚打开的页面。':' 如果网页被挡住，按 Alt + Tab 回到刚才的页面。';
   }
@@ -545,8 +580,9 @@ function label(){
   el('result').textContent=ordinary?current.confirm:'';
   const external=jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate();
   button.classList.toggle('launch',external);
-  showExample(current, isGate() && !resumeForm(), jump && opt[1]!=='resume' ? opt[1] : null);
+  showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
   el('action').textContent=ordinary?'下一步':jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
+  if(tour && !jump){el('action').textContent='下一步';el('result').hidden=true}
   if(pendingPanel){
     el('action').textContent='开启左右分屏';
     el('tip').textContent='先打开左侧指引，再点蓝色按钮，右侧就会显示原网站。';
@@ -691,7 +727,7 @@ button.addEventListener('click',event=>{
       refs.account=refs.register;
       opened='account';
     }
-    const jump={plan:'format',subscription:'download',delivery:'othercode',othercode:'target'};
+    const jump={plan:'format',cycle:'terms',subscription:'download',delivery:'othercode',othercode:'target'};
     go(byId(jump[current.id])||steps[steps.indexOf(current)+1]);
   }
 });
@@ -724,8 +760,8 @@ window.addEventListener('focus',()=>{
 });
 if(panel){
   document.title='左侧指引 · 开物鲸落';
-  current=byId(handoff.get('left'))||current;
-  if(location.hash.startsWith('#step-'))current=byId(location.hash.slice(6))||current;
+  if(!tour)current=byId(handoff.get('left'))||current;
+  if(!tour && location.hash.startsWith('#step-'))current=byId(location.hash.slice(6))||current;
 }
 trail=demo && !panel?[]:loadTrail();
 if(panel && opener){
