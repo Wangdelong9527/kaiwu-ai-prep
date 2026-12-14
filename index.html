@@ -79,7 +79,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #previous{background:#f0f5ff;color:#2055b4;border:1px solid #cbddfa;box-shadow:none}
 #previous:hover:enabled{background:#e3edff;border-color:#95b9f6}
 #previous:disabled{background:#f6f8fc;color:#8794a9;border-color:#e4eaf4;cursor:default;transform:none}
-#stepNav:has(#primary[hidden]){grid-template-columns:1fr}
+#stepNav:has(button[hidden]){grid-template-columns:1fr}
 @container(max-width:420px){
   #stepNav{gap:8px;grid-template-columns:minmax(94px, 34%) minmax(0,1fr)}
   #stepNav button{padding:8px 6px;gap:4px;font-size:15px}
@@ -484,7 +484,7 @@ if(tour&&!walkthrough)current=byId(previewId==='plans'?'packs':'system');
 if(phonePreview)current=byId('choose');
 if(membershipPreview)current=byId('subscription');
 const purchaseFlow=['packs','kind','cycle','once','terms','buyNetwork','activate'];
-let opened='', dock=false, busy=false, blocked=false;
+let opened='', dock=false, busy=false, blocked=false, reviewing=false;
 const refs={};
 const recoverySites=new Set(['register','account','chat','download']);
 const retryName={register:'北极星注册页',account:'北极星账户',chat:'ChatGPT',download:'ChatGPT 下载页'};
@@ -499,7 +499,7 @@ const gates={
   chat:['检查网络连接','打开 ChatGPT 官网，等页面加载后回到这里。'],
   download:['安装 ChatGPT 桌面版','Codex 在 ChatGPT 桌面应用里。请先打开官方下载页。','电脑上已经装好 ChatGPT','open','继续打开桌面应用'],
 };
-function isGate(){return !tour && !!current.site && opened!==current.site}
+function isGate(){return !tour && !reviewing && !!current.site && opened!==current.site}
 function resumeForm(){
   return isGate() && current.site==='register' && current.id!=='start';
 }
@@ -515,20 +515,26 @@ function validTrail(ids,step){
   return Array.isArray(ids) && ids.length<steps.length &&
     ids.every((id,i)=>byId(id) && steps.indexOf(byId(id)) < steps.indexOf(byId(ids[i+1])||step));
 }
+// A direct link may open midway through the guide with no prior browser entries.
+// Build the ordinary route without treating a purchase or verification as completed.
+function defaultTrail(step){
+  const ids=steps.slice(0,steps.indexOf(step)).map(item=>item.id);
+  if(ids.includes('activate'))ids.splice(ids.indexOf('packs'),purchaseFlow.length);
+  else if(ids.includes('cycle') && step.id==='once')ids.splice(ids.indexOf('cycle'),1);
+  else if(ids.includes('once'))ids.splice(ids.indexOf('once'),1);
+  if(ids.includes('arrival'))ids.splice(ids.indexOf('shop'),ids.indexOf('arrival')-ids.indexOf('shop')+1);
+  if(ids.includes('othercode'))ids.splice(ids.indexOf('othercode'),1);
+  return ids;
+}
 function loadTrail(){
   try{
     const savedRoute=JSON.parse(localStorage.getItem(trailKey));
     if(resumeId(savedRoute?.at)===current.id && Array.isArray(savedRoute.ids)){
       const earlier=savedRoute.ids.filter(id=>byId(id) && steps.indexOf(byId(id))<steps.indexOf(current));
-      if(validTrail(earlier,current))return earlier;
+      if(earlier.length && validTrail(earlier,current))return earlier;
     }
   }catch{}
-  // Older sessions saved only one step. Avoid inserting optional purchases on return.
-  const ids=steps.slice(0,steps.indexOf(current)).map(item=>item.id);
-  if(ids.includes('activate'))ids.splice(ids.indexOf('packs'),purchaseFlow.length);
-  if(ids.includes('arrival'))ids.splice(ids.indexOf('shop'),ids.indexOf('arrival')-ids.indexOf('shop')+1);
-  if(ids.includes('othercode') && current.id!=='othercode')ids.splice(ids.indexOf('othercode'),1);
-  return ids;
+  return defaultTrail(current);
 }
 function remember(method){
   try {
@@ -539,18 +545,36 @@ function remember(method){
 }
 function revisit(step,ids){
   current=step;trail=ids;blocked=false;pendingPanel=false;
+  // Re-reading a previous instruction must not launch an external tab.
+  reviewing=step.id!=='start' && !!step.site && !refs[step.site];
   const ref=refs[step.site];
   if(ref && !ref.closed)opened=step.site;
   else if(ref?.closed)opened='';
   remember('replace');render();
 }
+let pendingBack=null;
+function returnToStep(){
+  if(!pendingBack)return;
+  const {step,ids,timer}=pendingBack;
+  clearTimeout(timer);pendingBack=null;
+  revisit(step,ids);
+}
 previous.addEventListener('click',event=>{
-  if(!computer || !trail.length || event.detail>1 || previous.disabled)return;
-  if(history.state?.back && history.state.guide===current.id){
-    history.back();
-  }else{
-    revisit(byId(trail.at(-1)),trail.slice(0,-1));
+  if(!computer || previous.hidden || pendingBack || event.detail>1)return;
+  if(!trail.length){
+    // The first registration instruction can return to the opening choice.
+    if(current.id==='start' && !tour && opened==='register'){
+      opened='';reviewing=false;render();
+    }
+    return;
   }
+  const step=byId(trail.at(-1));
+  pendingBack={step,ids:trail.slice(0,-1)};
+  if(history.state?.back && history.state.guide===current.id && history.length>1){
+    // Keep native back/forward working. Some embedded browsers ignore back().
+    pendingBack.timer=setTimeout(returnToStep,250);
+    try{history.back()}catch{returnToStep()}
+  }else returnToStep();
 });
 function progress(){
   const purchase=purchaseFlow.includes(current.id);
@@ -581,6 +605,7 @@ function requireMembership(){
 }
 function render(){
   requireMembership();
+  if(!trail.length && current.id!=='start')trail=defaultTrail(current);
   const s=current, gate=isGate(), config=gates[s.site], opt=option(), last=s.id==='ready';
   guide.dataset.step=s.id;
   if(el('phoneDialog').open)el('phoneDialog').close();
@@ -643,7 +668,7 @@ function render(){
   if(gate && !resumeForm() && panel)el('tip').textContent=el('tip').textContent.replace('回到这里继续','回左侧继续');
   if(!el('phoneHelp').hidden && s.id==='choose')el('question').textContent='手机号验证或其他问题？';
   el('help').hidden=last;
-  const opening=trail.length===0 && !panel;
+  const opening=!panel && (!trail.length || demo && history.state?.back!==true && ['subscription','system','packs','choose','shop'].includes(s.id));
   el('save').textContent=!persistent&&!demo?'当前浏览器无法保存进度，请保持本页打开':
     !opening?'':walkthrough?'演练不会注册、付款或更改网络':tour?'仅看图解，不会触发实际操作':demo?'单独预览，不改变正式进度':'进度保存在这台电脑上';
   if(walkthrough && s.id==='ready'){
@@ -651,8 +676,10 @@ function render(){
     el('tip').textContent='这里只演示了操作顺序。实际使用时，请在电脑上的 Codex 中确认新对话输入框可用。';
     el('phase').textContent='演练';
   }
-  previous.disabled=trail.length===0;
-  previous.title=trail.length?'返回「'+byId(trail.at(-1)).title+'」':'已是第一步';
+  const canReturnToStart=current.id==='start' && !tour && opened==='register';
+  previous.hidden=!trail.length && !canReturnToStart;
+  previous.disabled=previous.hidden;
+  previous.title=trail.length?'返回「'+byId(trail.at(-1)).title+'」':'返回开始选项';
   el('stepNav').hidden=!computer;
   button.hidden=!s.confirm || (tour && s.id===(walkthrough?'ready':previewId==='plans'?'format':'polConnect'));
   if(!gate && s.site && dock){
@@ -719,6 +746,7 @@ function label(){
 function go(next){
   if(!next || next===current)return;
   trail.push(current.id);
+  reviewing=reviewing && !!next.site && next.site===current.site;
   current=next;blocked=false;
   remember('push');render();
   // When the learner clicks the guide, Safari may put it above the other window.
@@ -786,7 +814,7 @@ function restoreMain(message=''){
   el('standby').hidden=true;el('workspace').hidden=false;
   try{current=byId(resumeId(localStorage.getItem(key)))||current}catch{}
   trail=loadTrail();
-  opened='';pendingPanel=false;
+  opened='';reviewing=false;pendingPanel=false;
   remember('replace');render();
   if(message)el('notice').textContent=message;
 }
@@ -806,12 +834,12 @@ function launch(target){
   refs[site]=other;
   dock=!!features;
   guide.style.setProperty('--width',panel?'100%':'clamp(380px,33vw,472px)');
-  opened=site;
+  opened=site;reviewing=false;
   if(target!==current)go(target);
   else {blocked=false;render()}
 }
 button.addEventListener('click',event=>{
-  if(busy||event.detail>1||!computer||button.hidden||button.disabled)return;
+  if(pendingBack||busy||event.detail>1||!computer||button.hidden||button.disabled)return;
   busy=true;
   setTimeout(()=>{busy=false},420);
   if(el('retrySite').checked && !el('tryAgain').hidden){
@@ -849,7 +877,7 @@ el('memberActive').addEventListener('change',()=>{
 });
 el('existingMember').addEventListener('click',event=>{
   event.preventDefault();
-  if(current.id!=='subscription'||!computer||busy)return;
+  if(current.id!=='subscription'||!computer||busy||pendingBack)return;
   if(!tour && opened!=='chat')launch(byId('arrival'));
   else go(byId('arrival'));
 });
@@ -860,6 +888,12 @@ el('help').addEventListener('toggle',()=>{
 });
 guide.addEventListener('cancel',e=>e.preventDefault());
 window.addEventListener('popstate',e=>{
+  if(pendingBack){
+    const back=e.state?.back && e.state?.guide===pendingBack.step.id;
+    returnToStep();
+    if(back)history.replaceState({...history.state,back:true},'');
+    return;
+  }
   const step=byId(resumeId(e.state?.guide));
   if(step){
     const back=e.state.back;
@@ -882,7 +916,7 @@ if(panel){
   if(!tour)current=byId(resumeId(handoff.get('left')))||current;
   if(!tour && location.hash.startsWith('#step-'))current=byId(resumeId(location.hash.slice(6)))||current;
 }
-trail=demo && !panel?[]:loadTrail();
+trail=demo && !panel?defaultTrail(current):loadTrail();
 if(panel && opener){
   try{const parentTrail=opener.history.state?.trail;
     if(opener.history.state?.guide===current.id && validTrail(parentTrail,current))trail=parentTrail;
