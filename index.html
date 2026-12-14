@@ -69,7 +69,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 .arranged{display:flex;gap:5px;width:130px;height:77px}
 .arranged i{border:2px solid #577ccf;border-radius:7px;background:white;flex:2}
 .arranged i:first-child{background:#1c61dd;flex:1;border-color:#1c61dd}
-#skipPay{margin:12px 0 0}
+
 #appleHelp ol{margin:12px 0;padding-left:23px}
 #appleHelp li+li{margin-top:7px}
 #appleHelp p{color:#884515}
@@ -129,6 +129,13 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 .mapRow span{position:relative;text-align:center;font-size:14px;padding:12px 1px;border:1px solid #46474e;border-radius:9px;background:#303136}
 .mapRow .marked{border-color:#ff495d;box-shadow:inset 0 0 0 2px #ff495d}
 .mapRow .marked::after{content:"";position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:20px;height:24px;background:#ff495d;clip-path:polygon(36% 0,64% 0,64% 55%,96% 55%,50% 100%,4% 55%,36% 55%);filter:drop-shadow(0 1px 1px white)}
+
+#guide[data-step="subscription"] #context strong,#guide[data-step="arrival"] #context strong{color:#124cac}
+#existingMember{display:block;text-align:center;font-size:14px;margin-top:12px;color:#2056b5;text-decoration:none;font-weight:550}
+#existingMember:hover{text-decoration:underline}
+#memberCheck{padding:11px 12px;background:#eff5ff;border-radius:10px;color:#193866;font-size:15px}
+#memberCheck input{flex-shrink:0}
+#primary:disabled{box-shadow:none;background:#dfe6f2;color:#58677d;cursor:not-allowed;transform:none}
 </style>
 
 
@@ -156,10 +163,12 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
   <p id="policy" hidden>中国大陆不在 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noreferrer noopener">OpenAI 支持地区</a>内，账号可能受限。请先确认再付款。</p>
   <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
+  <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
   <nav id="stepNav" aria-label="步骤导航">
     <button id="previous" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>上一步</button>
     <button id="primary" type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
   </nav>
+  <a id="existingMember" href="#memberCheck" hidden>已有付费会员？核对当前套餐 ›</a>
   <p id="notice" role="status"></p>
   <details id="help"><summary id="question">遇到问题？</summary>
   <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>查看手机验证与接码说明 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
@@ -172,7 +181,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     <p>如果提示含恶意软件、将损坏电脑或文件已损坏，请停止。没有这个按钮时，不要关闭系统安全保护。</p>
     <a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">查看 Apple 官方图解 ↗</a>
   </div>
-  <label id="skipPay" hidden><input type="checkbox" id="leavePay">暂不代充，继续安装桌面版</label></details>
+  </details>
 </section>
 <footer id="save"></footer>
 </dialog>
@@ -222,8 +231,8 @@ function step(id,title,tip,sample,confirm,help='',option=null){
   steps.push({id,phase,where,site,title,tip,sample,confirm,help,option});
 }
 const network = '注册魔法上网', connect='连接网络', login='登录 ChatGPT', app='安装桌面端', code='进入 Codex';
-const topup='ChatGPT 代充';
-const tracks = [network,connect,login,app,code];
+const topup='ChatGPT 会员';
+const tracks = [network,connect,login,topup,app,code];
 const installTip=mac?'在访达里点「下载」，双击刚下载的 .dmg 文件。':'在文件资源管理器里点「下载」，双击刚下载的安装程序。';
 const fromMenu=mac?'访达 → 应用程序':'开始菜单';
 const downloadHelp=mac?'在浏览器右上角点下载箭头，确认文件已下完。若没有文件，回到官网下载页重新下载。':'按 Ctrl + J 查看下载记录。若安装被单位电脑限制，请让管理员协助。';
@@ -280,8 +289,8 @@ step('id','输入自己的账号','用邮箱登录时，在这里填邮箱，再
 step('auth','完成账号验证','查看刚才填写的邮箱，按官方页面提示填验证码或密码。用 Google 或 Apple 时，按原登录方式完成授权。','验证账号','已通过验证','收不到邮件时先检查垃圾邮件。验证码只填到官方登录页。出现额外验证时，请按官方提示完成。');
 step('profile','确认能看到对话框','首次注册请按页面提示补全资料。网页上出现对话框后，再看是否有自己的头像或账户菜单。','ChatGPT 对话框','网页已登录','若网页要求额外验证，请按官方页面提示完成。请勿向第三方提供密码或登录凭据。');
 step('accountok','核对上课账号','点网页里的头像，确认能看到账户信息。记住这次用的邮箱和登录方式，桌面端继续用它。','个人账号','上课账号已确认',accountHelp);
-group(login,'ChatGPT 会员');
-step('subscription','需要给 ChatGPT 代充吗？','免费账号也能使用 Codex。需要代充才勾选。','可选 · 第三方代充','继续安装 ChatGPT','各套餐的用量及工作区权限不同。代充不是登录条件，不能解决地区限制或账户验证问题。请勿向第三方提供登录凭据。',['我需要代充，查看购买和兑换步骤','shop','打开清风无限']);
+group(topup,'本次工作坊');
+step('subscription','开通 ChatGPT 会员','本次工作坊需要付费会员。请为刚才核对的上课账号开通，已有会员无需重复购买。','课前必选','去清风无限代充','请先确认服务可用。清风无限是第三方服务，付费不能解除地区限制或代替手机验证。请勿向第三方提供登录凭据。');
 group(topup,'清风无限 · 第三方服务','shop');
 step('shop','找到 ChatGPT 商品','在清风无限首页向下滚动，点 ChatGPT 下面的「选购」。','选购','我看到了套餐列表','这是第三方服务。请自行核对服务商和售后条款，不要把登录密码、验证码或 Session 交给第三方。');
 step('package','选择自行兑换的套餐','看清套餐名称、期限和交付方式。给自己的账号充值，请选「卡密交付」或「本站兑换码」，避开成品账号。','卡密交付 · 自行兑换','我已选好套餐','图中用 Plus 举例，实际价格、可用性和服务费以结账页为准。');
@@ -302,7 +311,7 @@ group(topup,'兑换页');
 step('target','核对账号和套餐','确认目标账号是上课要用的账号。若要求提供密码、登录验证码、Cookie 或 Session，请停止操作并联系售后。','目标账号与套餐','账号和套餐一致','没有安全的兑换方式时，请暂停兑换，通过原订单咨询退款或售后。');
 step('submitcode','在兑换页确认兑换','核对无误后按兑换页提示提交。请保留订单号，以便查询进度。','确认兑换','兑换已提交');
 group(topup,'ChatGPT 官网','chat');
-step('arrival','回 ChatGPT 核对到账','打开个人菜单 → 设置，检查上课账号的套餐。确认已显示所购套餐再继续。','账户套餐','已显示所购套餐','未到账时，到原订单或指定兑换页查进度。请勿重复购买。');
+step('arrival','确认会员已生效','在 ChatGPT 点头像 → 设置，核对上课账号和当前套餐。仅有付款记录不能确认会员已生效。','课前必选','确认并继续','若尚未生效，请回原订单查进度，不要重复付款。使用免费账号请返回开通会员。');
 group(app,'chatgpt.com','download');
 step('download','下载 ChatGPT 桌面版','在桌面版区域点 '+(mac?'macOS':'Windows')+' 下载按钮。Codex 在这个应用里。',mac?'Download for macOS':'Download for Windows','下载已完成',downloadHelp);
 group(app,'下载文件夹');
@@ -456,7 +465,8 @@ const clientTour=['client','copy'].includes(previewId);
 const tour=walkthrough||previewId==='plans'||clientTour;
 const phonePreview=previewId==='phone';
 const phoneSteps=new Set(['auth','profile','desktop','allow','deskcheck','switch','choose','new','compose']);
-const demo=phonePreview || tour || previewId==='topup' || previewId==='split';
+const membershipPreview=previewId==='membership';
+const demo=membershipPreview || phonePreview || tour || previewId==='topup' || previewId==='split';
 const key='kaiwu-workshop-codex-v3'+(demo?'-preview-'+previewId:'');
 const previous=el('previous'), trailKey=key+'-route';
 // Older bookmarks and in-progress sessions continue on the official client.
@@ -472,6 +482,7 @@ try { saved=localStorage.getItem(key) } catch { persistent=false }
 let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':'start'):byId(resumeId(saved))||steps[0];
 if(tour&&!walkthrough)current=byId(previewId==='plans'?'packs':'system');
 if(phonePreview)current=byId('choose');
+if(membershipPreview)current=byId('subscription');
 const purchaseFlow=['packs','kind','cycle','once','terms','buyNetwork','activate'];
 let opened='', dock=false, busy=false, blocked=false;
 const refs={};
@@ -548,9 +559,9 @@ function progress(){
     purchaseFlow.includes(s.id)===purchase && s.id!==(single?'cycle':'once'));
   if(clientTour)for(const id of ['plan','format']){const i=seq.findIndex(s=>s.id===id);if(i>=0)seq.splice(i,1)}
   const n=seq.indexOf(current), last=n<0;
-  const bars=current.phase===topup?[network,connect,login,topup,app,code]:tracks;
+  const bars=tracks;
   el('phase').textContent=last?'已完成':current.phase;
-  el('counter').textContent=current.phase===topup?'按需开通':last?'✓':purchase?'开通订阅 '+(n+1)+' / '+seq.length:('第 '+(n+1)+' / '+seq.length+' 步');
+  el('counter').textContent=current.phase===topup?(current.id==='arrival'?'确认会员':current.id==='subscription'?'课前必选':'代充指引'):last?'✓':purchase?'开通订阅 '+(n+1)+' / '+seq.length:('第 '+(n+1)+' / '+seq.length+' 步');
   const rail=el('rail');
   rail.replaceChildren();
   for(const phase of bars){
@@ -560,7 +571,16 @@ function progress(){
     rail.append(b);
   }
 }
+// Old saved progress could jump straight from a free account to installation.
+function requireMembership(){
+  if(demo || !computer || ![app,code].includes(current.phase) || trail.includes('arrival'))return;
+  current=byId('subscription');
+  trail=trail.filter(id=>steps.indexOf(byId(id))<steps.indexOf(current));
+  pendingPanel=false;
+  remember('replace');
+}
 function render(){
+  requireMembership();
   const s=current, gate=isGate(), config=gates[s.site], opt=option(), last=s.id==='ready';
   guide.dataset.step=s.id;
   if(el('phoneDialog').open)el('phoneDialog').close();
@@ -572,8 +592,10 @@ function render(){
   el('retrySite').checked=false;
   const openProblem=mac && ['polInstall','polOpen'].includes(s.id);
   el('appleHelp').hidden=!openProblem;
-  el('skipPay').hidden=s.phase!==topup||tour;
-  el('leavePay').checked=false;
+  el('existingMember').hidden=!computer || s.id!=='subscription';
+  el('memberCheck').hidden=!computer || s.id!=='arrival' || gate || tour;
+  el('memberActive').checked=false;
+  button.disabled=!el('memberCheck').hidden;
   guide.classList.toggle('dock',dock && !last && !gate);
   guide.classList.toggle('ready',last);
   el('notice').textContent='';
@@ -613,7 +635,10 @@ function render(){
     el('tip').textContent='回到刚才的北极星网页。若已退出，请先登录。';
   }
 
-  if(s.phase===topup&&!tour)el('question').textContent='遇到问题或暂不代充？';
+  if(s.id==='arrival' && gate){
+    el('title').textContent='打开 ChatGPT 核对会员';
+    el('tip').textContent='请使用上课账号登录，查看设置里的当前套餐。';
+  }
 
   if(gate && !resumeForm() && panel)el('tip').textContent=el('tip').textContent.replace('回到这里继续','回左侧继续');
   if(!el('phoneHelp').hidden && s.id==='choose')el('question').textContent='手机号验证或其他问题？';
@@ -647,13 +672,14 @@ function label(){
   const opt=option(), jump=already.checked && opt;
   const ordinary=!jump && !isGate() && !pendingPanel && !!current.confirm &&
     !['ready','subscription','delivery'].includes(current.id) &&
-    !['retrySite','leavePay'].some(id=>el(id).checked);
+    !el('retrySite').checked;
   // Show the eligibility note at entry and before a purchase, not at every branch.
   el('policy').hidden=!computer || tour || !((firstVisit()&&!panel) ||
-    (current.id==='terms'&&!isGate()) || (current.id==='subscription'&&jump));
-  const external=jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate();
+    (current.id==='terms'&&!isGate()) || current.id==='subscription');
+  const external=current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
   button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
+  if(computer && (current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
   const showMap=computer&&!jump&&!isGate()&&['polDownload','polPick'].includes(current.id);
   el('clientMap').hidden=!showMap;
   if(showMap){
@@ -665,7 +691,7 @@ function label(){
   if(walkthrough&&current.id==='ready')el('sample').textContent='已看完全部步骤';
   el('action').textContent=ordinary?'下一步':jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
   if(tour){
-    el('action').textContent=jump?'查看所选步骤':'下一步';
+    el('action').textContent=current.id==='subscription'?'查看代充步骤':jump?'查看所选步骤':'下一步';
     button.classList.remove('launch');
   }
   if(isGate() && !pendingPanel && !jump && current.phase===connect && current.site==='account' && refs.account && !refs.account.closed){
@@ -683,9 +709,9 @@ function label(){
     else if(!pendingPanel)el('tip').textContent='看到「创建账户」后，回到这张卡片继续。';
   }
   if(el('retrySite').checked)el('action').textContent='重新打开'+retryName[current.site];
-  if(el('leavePay').checked)el('action').textContent='暂不代充，继续安装';
+
   if(ordinary && !tour){
-    const checkpoints={terms:'已核对，继续',activate:'已确认付款成功',pay:'已确认支付成功',arrival:'已确认到账',compose:'确认可以输入'};
+    const checkpoints={terms:'已核对，继续',activate:'已确认付款成功',pay:'已确认支付成功',arrival:'确认并继续',compose:'确认可以输入'};
     el('action').textContent=checkpoints[current.id]||'下一步';
     button.setAttribute('aria-label',el('action').textContent+'，'+current.confirm);
   }else button.removeAttribute('aria-label');
@@ -779,19 +805,22 @@ function launch(target){
   try {other.opener=null;other.focus()} catch {}
   refs[site]=other;
   dock=!!features;
-  guide.style.setProperty('--width',panel?'100%':'min(33vw,472px)');
+  guide.style.setProperty('--width',panel?'100%':'clamp(380px,33vw,472px)');
   opened=site;
   if(target!==current)go(target);
   else {blocked=false;render()}
 }
 button.addEventListener('click',event=>{
-  if(busy||event.detail>1||!computer||button.hidden)return;
+  if(busy||event.detail>1||!computer||button.hidden||button.disabled)return;
   busy=true;
   setTimeout(()=>{busy=false},420);
   if(el('retrySite').checked && !el('tryAgain').hidden){
     delete refs[current.site];launch(current);return;
   }
-  if(el('leavePay').checked){pendingPanel=false;go(byId('download'));return}
+  if(current.id==='subscription'){
+    if(tour)go(byId('shop'));else launch(byId('shop'));
+    return;
+  }
   if(pendingPanel){beginSplit();return}
   const opt=option();
   if(opt && already.checked){
@@ -808,16 +837,25 @@ button.addEventListener('click',event=>{
       refs.account=refs.register;
       opened='account';
     }
-    const jump={polLogin:clientTour?'polConnect':null,cycle:'terms',subscription:'download',delivery:'othercode',othercode:'target'};
+    const jump={polLogin:clientTour?'polConnect':null,cycle:'terms',delivery:'othercode',othercode:'target'};
     go(byId(jump[current.id])||steps[steps.indexOf(current)+1]);
   }
 });
 for(const control of [button,previous])control.addEventListener('keydown',e=>{if(e.repeat && [' ','Enter'].includes(e.key))e.preventDefault()});
 already.addEventListener('change',label);
-for(const id of ['leavePay','retrySite'])el(id).addEventListener('change',label);
+el('retrySite').addEventListener('change',label);
+el('memberActive').addEventListener('change',()=>{
+  if(current.id==='arrival'&&!el('memberCheck').hidden)button.disabled=!el('memberActive').checked;
+});
+el('existingMember').addEventListener('click',event=>{
+  event.preventDefault();
+  if(current.id!=='subscription'||!computer||busy)return;
+  if(!tour && opened!=='chat')launch(byId('arrival'));
+  else go(byId('arrival'));
+});
 el('help').addEventListener('toggle',()=>{
-  if(!el('help').open && (el('leavePay').checked||el('retrySite').checked)){
-    el('leavePay').checked=false;el('retrySite').checked=false;label();
+  if(!el('help').open && el('retrySite').checked){
+    el('retrySite').checked=false;label();
   }
 });
 guide.addEventListener('cancel',e=>e.preventDefault());
