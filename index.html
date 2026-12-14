@@ -191,12 +191,8 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #imageNav button{font-size:14px;min-height:32px;padding:5px 14px;border-radius:16px;background:#334664;color:white}
 #imageNav button[aria-pressed=true]{background:white;color:#1659de}
 
-#cardType{margin:12px 0 0;padding:0;border:0;min-width:0}
 #guide[data-step="orders"] #picture{max-width:258px;margin-inline:auto}
 #guide[data-step="shop"] #picture{max-width:350px;margin-inline:auto}
-#cardType label{padding:10px 12px;margin-top:7px;border:1px solid #d7e3f8;border-radius:11px;color:#26456f;cursor:pointer}
-#cardType label:has(input:checked){background:#eef5ff;border-color:#195ce5;color:#124ebc}
-#cardType input{flex:none}
 #resumeOrder,#guide[data-step="subscription"] #existingMember{border:1px solid #d7e3f8;border-radius:11px;padding:10px;margin-top:10px}
 #resumeOrder:hover,#guide[data-step="subscription"] #existingMember:hover{background:#f4f8ff;text-decoration:none}
 
@@ -207,6 +203,10 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #guide[data-step="orders"] #question{padding:9px 5px;background:#eef5ff;border-radius:10px;color:#1554bd;font-weight:600}
 
 #orderRecovery #findEntry{max-width:220px}
+
+#help #option{margin-top:10px;padding:10px 12px;border:1px solid #d7e3f8;border-radius:10px;color:#2056b5}
+#help #option input{flex:none}
+#help #option:has(input:checked){background:#eef5ff}
 </style>
 
 
@@ -241,21 +241,17 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
     <p id="policy" hidden>中国大陆不在 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noreferrer noopener">OpenAI 支持地区</a>内，账号可能受限。请先确认再付款。</p>
     <a id="mobilePreview" href="?preview=walk" hidden>先在手机上预览电脑操作步骤 ›</a>
-    <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
     <aside id="sessionNote" hidden>
-      <strong>兑换页出现「粘贴 Session」？</strong>
+      <strong>关于兑换页的「Session」</strong>
       <p>Session 是登录凭据。用上课账号登录 ChatGPT 官网后，浏览器会自动建立会话。邮箱收到的是兑换卡密。</p>
       <p>他人拿到有效 Session 可能进入你的账号。请勿把它交给第三方，可向服务商询问无需提供登录凭据的兑换方式。</p>
     </aside>
-    <fieldset id="cardType" aria-labelledby="title" hidden>
-      <label><input name="cardKind" type="radio" value="redeem"><span><strong>XYC 开头</strong> · 清风无限兑换</span></label>
-      <label><input name="cardKind" type="radio" value="othercode"><span><strong>其他开头</strong> · 用原订单链接</span></label>
-    </fieldset>
-    <a id="resumeOrder" href="#cardType" hidden>已付款或有卡密？直接查订单 ›</a>
     <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
-    <a id="existingMember" href="#memberCheck" hidden>已有付费会员？核对当前套餐 ›</a>
     <p id="notice" role="status"></p>
-    <details id="help"><summary id="question">遇到问题？</summary>
+    <details id="help"><summary id="question">操作帮助</summary>
+      <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
+      <a id="resumeOrder" href="#orders" hidden>已付款，直接查订单 ›</a>
+      <a id="existingMember" href="#memberCheck" hidden>已有会员，核对当前套餐 ›</a>
     <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>查看手机验证与接码说明 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
     <div id="orderRecovery" hidden>
       <div class="shot" id="findEntry"></div>
@@ -263,7 +259,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     </div>
     <div id="winInstallHelp" hidden><p>请在上课用的 Windows 电脑上打开官网。如果直接跳到 Microsoft Store，找到 OpenAI 发布的 ChatGPT，按提示安装。</p><a href="https://learn.chatgpt.com/docs/app/windows" target="_blank" rel="noopener noreferrer">查看 Windows 官方安装说明 ↗</a></div>
     <aside id="appleHelp" aria-labelledby="appleTitle" hidden>
-      <div class="appleHeading"><strong id="appleTitle">Mac 提示打不开 Polaris？</strong><a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">苹果图解 ↗</a></div>
+      <div class="appleHeading"><strong id="appleTitle">Mac 打不开 Polaris 时</strong><a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">苹果图解 ↗</a></div>
       <p>仅在提示无法验证开发者或未公证，且确认是北极星官网原版时继续。</p>
       <ol>
         <li>点左上角苹果菜单 →「系统设置」。</li>
@@ -287,7 +283,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 <button id="returnGuide">没有看到小窗口，在本页继续</button></div>
 <dialog id="phoneDialog" aria-labelledby="phoneTitle" aria-describedby="phoneIntro">
   <section>
-    <h1 id="phoneTitle">需要验证手机号？</h1>
+    <h1 id="phoneTitle">按页面提示验证手机号</h1>
     <p id="phoneIntro">优先用本人能持续控制、受支持的手机号。</p>
     <div id="phoneShot" class="shot" aria-hidden="true"></div>
     <p class="phoneRisk">清风无限提供单次接码，失败不退换。临时号码可能无法通过验证，也可能影响账号找回。</p>
@@ -354,7 +350,7 @@ const openMacHelp='先从「应用程序」双击 Polaris，出现拦截提示�
 const openWinHelp='如果系统提示安装受限，请联系管理员。若检测到威胁或文件损坏，请停止操作。';
 
 group(network,'北极星','register');
-step('start','填邮箱，点「发送验证码」','在「创建账户」下填常用邮箱，点验证码框右边的「发送验证码」。','邮箱 · 发送验证码','验证码已发送','如有须知，读完点「我知道了」。按钮是灰色时，检查邮箱拼写和空格。',['我已有北极星账号','polaris','用已有账号登录']);
+step('start','填邮箱，点「发送验证码」','在「创建账户」下填能收信的邮箱，点验证码框右边的「发送验证码」。','邮箱 · 发送验证码','验证码已发送','如有须知，读完点「我知道了」。按钮是灰色时，检查邮箱拼写和空格。',['我已有北极星账号','polaris','用已有账号登录']);
 step('verify','查收并填写验证码','保留注册页，去邮箱找到北极星邮件，把验证码填回北极星。','验证码','验证码已填好','查看垃圾邮件，核对邮箱拼写。仍未收到，等倒计时结束后重新发送。');
 step('pw','设置北极星密码','在「密码」和「确认密码」里填两次相同的新密码，别用邮箱密码。','密码 · 确认密码','两次密码一致');
 step('submit','创建北极星账户','保留自动填好的邀请码。阅读并同意服务条款后，勾选方框，点「创建账户」。','创建账户','注册已成功','邀请码为空时从本指引重新打开注册页。验证码过期可重新发送。邮箱已注册可直接登录。');
@@ -368,31 +364,27 @@ group(connect,fromMenu);
 step('polOpen','打开并登录 Polaris',(mac?'打开访达 →「应用程序」，双击 Polaris。':'按 Windows 键，搜索并打开 Polaris。')+'用刚才的北极星账号登录。','Polaris','已进入客户端',mac?openMacHelp:openWinHelp);
 group(connect,'北极星','account');
 step('plan','查看流量，按需购买','在北极星网页的「仪表盘」看剩余流量。没有可用流量，点顶部「商店」查看套餐。','剩余流量 · 商店','已打开商店','请同时核对订阅有效期。北极星套餐和 ChatGPT 会员是两项独立服务。',['订阅有效且有剩余流量','polConnect','跳过购买']);
-step('kind','选择套餐类型','按月或按季使用，点「周期性」并选好计费周期。想买一次性套餐，勾选下方选项。','周期性 / 一次性','已选好计费周期','套餐价格和可用流量以当前页面为准。',['我选一次性套餐','once','查看一次性套餐']);
+step('kind','点「周期性」，查看计费周期','在套餐列表上方点「周期性」。按需要选好计费周期，看清使用期限和价格。','周期性 / 一次性','已选好计费周期','套餐价格和可用流量以当前页面为准。',['我选一次性套餐','once','查看一次性套餐']);
 step('buyNetwork','核对套餐后点「购买」','检查周期、流量和续费规则。确认合适再点套餐右下角「购买」，查看订单。','购买','已查看订单','更换套餐可能影响已有权益，请先看清提示。');
 step('once','选择一次性套餐','点「一次性」，核对流量、期限和价格。确认合适再点套餐右下角「购买」，查看订单。','一次性 · 购买','已查看订单','更换套餐可能影响已有权益，请先看清提示。');
 step('activate','付款后查看剩余流量','核对订单总额，决定购买后再付款。支付成功后回「仪表盘」，确认已有可用流量。','返回仪表盘','已有可用流量','若已扣款却未生效，请查订单或联系北极星客服，不要重复付款。');
 group(connect,'北极星客户端');
 step('polConnect','在 Polaris 中连接','打开客户端首页的连接开关。显示「已连接」后保持运行，再打开 ChatGPT。','Polaris · 连接','已连接','如果没有可用线路，检查客户端账号和套餐是否正确。若软件已经连接，不要再次点开关。');
 group(login,'chatgpt.com','chat');
-step('check','登录或注册 ChatGPT','点右上角「登录」，首次使用点「免费注册」。若提示所在地区不受支持，请停止并联系助教。','登录 / 注册','账号页面已打开',proxyHelp,['网页已登录上课账号','accountok','核对上课账号']);
-step('id','完成账号验证','填邮箱，点「继续」，按官网提示输入密码或邮件验证码。用 Google 或 Apple 注册的，选原来的登录方式。','继续','已通过验证','收不到邮件请检查垃圾邮件。验证码只填在官方登录页。');
+step('check','点「免费注册」创建账号','点 ChatGPT 右上角的「免费注册」。如果已有账号，点「登录」。若提示所在地区不受支持，请停止并联系助教。','登录 / 注册','账号页面已打开',proxyHelp,['网页已登录上课账号','accountok','核对上课账号']);
+step('id','填邮箱，完成验证','填能收信的邮箱，点「继续」。按官网提示设置密码或填入邮件验证码。','继续','已通过验证','收不到邮件请检查垃圾邮件。验证码只填在官方登录页。用 Google 或 Apple 注册过的同学请按原方式登录。');
 step('accountok','确认上课账号','新用户按提示补全资料。看到对话框后，点头像查看账号，记住邮箱和登录方式，桌面端也用它。','个人账号','上课账号已确认',accountHelp);
 group(topup,'本次工作坊');
-step('subscription','给上课账号开通会员','本次工作坊需要付费会员。首次开通可去清风无限购买兑换码，付款后还要自己兑换。','课前必选','去清风无限选套餐','清风无限是第三方服务。请核对套餐适用条件、价格和售后规则。已开通会员的同学可直接核对套餐。');
+step('subscription','给上课账号开通会员','本次工作坊需要付费会员。在清风无限购买兑换码，付款后用它给刚才登录的 ChatGPT 账号开通会员。','课前必选','打开清风无限','清风无限是第三方服务。请核对套餐适用条件、价格和售后规则。已开通会员的同学可直接核对套餐。');
 group(topup,'清风无限 · 第三方服务','shop');
 step('shop','选「自行兑换」的套餐','给自己的账号开通，认准「自行兑换」。图中以 Plus 为例，别选「成品号」。核对「你的订单」里的套餐和期限。','自行兑换','已选好套餐','选项会随库存变化，金额以结账页为准。');
 step('package','查看「下单须知」','在「你的订单」里点「立即购买」。核对套餐和交付方式，读完须知后点「继续下单」。','继续下单','已看到下单邮箱','窗口窄时向下滚动找「你的订单」。付款后会收到卡密，还要用它兑换会员。');
 step('shopmail','填接收卡密的邮箱','在「下单邮箱」填能收信的地址，核对数量、手续费和实付金额。付款后用这个邮箱收卡密、找订单。','下单邮箱 · 实付金额','已核对邮箱和金额','图中价格仅作示例。兑换时另外核对上课用的 ChatGPT 账号。');
 step('pay','在清风无限完成付款','在清风无限输入自己页面上的 6 位图形验证码，点「继续付款」。按提示付款，看到支付成功再查卡密。','继续付款','已付款，查订单','示例图遮住了验证码。看不清原图可点「换一张」。已扣款却未到账时先查订单，切勿重复付款。');
 group(topup,'清风无限 · 我的订单','orders');
-step('orders','付款后，先复制卡密','在「全部订单」按金额和时间找到这笔 ChatGPT 订单，打开后复制卡密。也可以在下单邮箱里搜「清风无限」，打开交付邮件复制卡密。','我的订单','已拿到卡密','点「邮箱找回订单」，填下单时留的邮箱，完成页面验证后点「发送验证码」。去邮箱收验证码，在原站验证后查看订单。也记得看垃圾邮件。');
-group(topup,'卡密 · 选择兑换入口');
-step('card','卡密是什么开头？','看刚才复制的卡密，按开头选一项。这里不用粘贴卡密。','卡密 · 兑换码','选择兑换方式','卡密在原订单或交付邮件里。订单编号、邮箱验证码、支付宝交易号都不能用来兑换会员。');
-group(topup,'原订单指定的兑换页');
-step('othercode','打开原订单的兑换链接','回到这笔订单或交付邮件，点里面的兑换链接，按提示核对卡密。找不到链接先联系原站客服。','其他卡密','已验证卡密','其他卡密不要填进清风无限的「本站兑换码」。兑换链接以这笔订单的交付说明为准。');
+step('orders','打开订单，复制卡密','在「全部订单」打开刚买的 ChatGPT 订单，复制卡密。也可以在下单邮箱里搜「清风无限」，从邮件里复制。','我的订单','已拿到卡密','点「邮箱找回订单」，填下单时留的邮箱，完成页面验证后点「发送验证码」。去邮箱收验证码，在原站验证后查看订单。也记得看垃圾邮件。');
 group(topup,'清风无限 · 会员兑换','redeem');
-step('redeem','验证 XYC 兑换码','点「兑换会员」，把完整卡密粘贴到「本站兑换码」，点「验证兑换码」。等页面显示结果后再继续。','本站兑换码','已验证兑换码','如果不是 XYC 开头，请点「上一步」重新选择。提示无效或已使用时，先核对原订单和兑换进度。');
+step('redeem','粘贴卡密，点「验证兑换码」','在「本站兑换码」里粘贴刚才复制的完整卡密，点「验证兑换码」。原订单另有兑换链接时，直接用订单里的链接。','本站兑换码','已验证兑换码','清风无限的兑换框适用于 XYC 开头的卡密。其他卡密请使用原订单或交付邮件里的兑换链接。订单号和邮箱验证码不能用来兑换。');
 group(topup,'兑换页');
 step('target','核对账号，确认兑换','验证卡密后，在兑换页核对 ChatGPT 邮箱和套餐。确认是上课账号后再提交兑换，保留卡密以便查询。','确认兑换','已提交兑换','若只显示订单状态，可回到订单指定的兑换页查询进度。');
 group(topup,'ChatGPT 官网','chat');
@@ -457,7 +449,7 @@ function buildExamples(mac){return {
   polaris:['polaris','填北极星邮箱和密码，再点登录',[399,635,322,45],[274,401,572],'down',[[399,426,322,45],[399,521,322,45]]],
   loginpw:accountField('填北极星的密码',521),
   loginbtn:accountField('点登录进入账户',635),
-  check:['check','找到登录或注册入口',[961,8,144,47],[853,0,267],'up'],
+  check:['check','点右上角的免费注册',[1023,8,82,47],[853,0,267],'up'],
   signin:['check','点右上角的登录',[962,8,54,46],[853,0,267],'up'],
   id:['mail','这里填自己的邮箱',[378,631,365,48],[331,539,458],'down'],
   download:[mac?'download':'pcdownload','点桌面版下载按钮',[592,404,mac?171:181,44],[540,293,460],'down'],
@@ -533,8 +525,7 @@ function paint(container,entry,wide){
   return frame.src;
 }
 function showExample(s,gate,skip){
-  const id=skip?examplesByPass[skip]:gate?sitePreview[s.site]:s.id;
-  const activeId=gate||skip?id:({check:'signin'}[id]||id);
+  const activeId=skip?examplesByPass[skip]:gate?sitePreview[s.site]:s.id;
   const entry=computer && examples[activeId];
   picNode('context').hidden=!!entry;
   picNode('picture').hidden=!entry;
@@ -596,7 +587,7 @@ const mergedIds=new Map(Object.entries({
   loginpw:'polaris',loginbtn:'polaris',system:'polDownload',polPick:'polDownload',
   polFile:'polInstall',polLogin:'polOpen',packs:'plan',cycle:'kind',terms:'buyNetwork',
   format:'polConnect',signin:'check',auth:'id',profile:'accountok',buy:'package',
-  shopterms:'package',total:'shopmail',delivery:'orders',validate:'redeem',
+  shopterms:'package',total:'shopmail',delivery:'orders',card:'redeem',othercode:'redeem',validate:'redeem',
   submitcode:'target',installer:'install',open:'desktop',allow:'desktop',
   deskcheck:'desktop',switch:'choose',new:'compose'
 }));
@@ -625,7 +616,7 @@ const firstVisit=()=>current.id==='start' && isGate();
 const gates={
   shop:['打开 ChatGPT 商品页','在清风无限选「自行兑换」的套餐。已经付款请直接查订单。'],
   orders:['回原站查订单','打开「我的订单」，用下单时的浏览器查找卡密。'],
-  redeem:['打开本站兑换页','仅适用于 XYC 开头的本站兑换码。'],
+  redeem:['打开本站兑换页','打开清风无限的会员兑换页，准备好刚才复制的卡密。原订单另有兑换链接时，用订单里的链接。'],
   register:['注册魔法上网','看到「创建账户」后，回到这里继续。我们会一步步带你进入 Codex。','我已经能打开 ChatGPT','check','打开 ChatGPT 检查连接'],
   account:['进入北极星账户','打开登录页，回到这张卡片查看下一步。'],
   chat:['检查网络连接','打开 ChatGPT 官网，等页面加载后回到这里。'],
@@ -656,8 +647,6 @@ function defaultTrail(step){
   else if(ids.includes('buyNetwork') && step.id==='once')ids.splice(ids.indexOf('buyNetwork'),1);
   else if(ids.includes('once'))ids.splice(ids.indexOf('once'),1);
   if(ids.includes('arrival'))ids.splice(ids.indexOf('shop'),ids.indexOf('arrival')-ids.indexOf('shop')+1);
-  if(step.id==='redeem')ids.splice(ids.indexOf('othercode'),1);
-  else if(ids.includes('redeem'))ids.splice(ids.indexOf('redeem'),1);
   return ids;
 }
 function loadTrail(){
@@ -715,11 +704,10 @@ previous.addEventListener('click',event=>{
 });
 function progress(){
   const single=current.id==='once'||trail.includes('once');
-  const onsite=current.id==='redeem'||trail.includes('redeem');
   const planDemo=previewId==='plans' && (current.id==='plan'||purchaseFlow.includes(current.id));
   const clientDemo=clientTour && !['plan',...purchaseFlow].includes(current.id);
   const seq=steps.filter(s=>s.phase===current.phase && s.id!=='ready' &&
-    s.id!==(single?'buyNetwork':'once') && s.id!==(onsite?'othercode':'redeem') &&
+    s.id!==(single?'buyNetwork':'once') &&
     (!clientDemo || !['plan',...purchaseFlow].includes(s.id)) &&
     (!planDemo||s.id==='plan'||purchaseFlow.includes(s.id)));
   const n=seq.indexOf(current), last=n<0;
@@ -776,10 +764,11 @@ function render(){
   el('winInstallHelp').hidden=!windowsPC||!['download','install'].includes(s.id);
   el('existingMember').hidden=!computer || s.id!=='subscription';
   el('resumeOrder').hidden=!computer || !(s.id==='subscription'||s.id==='shop'||(gate&&s.site==='shop'));
-  el('cardType').hidden=!computer || s.id!=='card';
+  // Keep order recovery one click away when returning to an unfinished checkout.
+  if(gate && s.site==='shop' && s.id!=='shop')el('help').before(el('resumeOrder'));
+  else el('existingMember').before(el('resumeOrder'));
   el('sessionNote').hidden=!computer || s.id!=='target';
   el('orderRecovery').hidden=!computer || s.id!=='orders' || gate;
-  for(const radio of el('cardType').querySelectorAll('input'))radio.checked=false;
   el('memberCheck').hidden=!computer || s.id!=='arrival' || gate || tour;
   el('memberActive').checked=false;
   button.disabled=!el('memberCheck').hidden;
@@ -796,35 +785,35 @@ function render(){
   el('tip').textContent=gate?config[1]:s.tip;
   if(resumeForm() && s.site==='register'){
     el('title').textContent=s.title;
-    el('tip').textContent='进度已保留。如果之前的注册页还在，请勾选下方选项，继续用原来的表单。';
+    el('tip').textContent='进度已保留。原注册页还开着时，展开「继续原注册页」，保留已填内容。';
   }
-  el('question').textContent=gate?'网页没打开怎么办？':s.id==='start'?'弹出「用户须知」怎么办？':'遇到问题？';
+  el('question').textContent=gate?'网页打开帮助':s.id==='start'?'关闭「用户须知」':'操作帮助';
   el('answer').textContent=gate?'如果浏览器拦截了窗口，按下方提示重试。如网页显示在新标签页，点「课前指引」标签回来继续。':
     (s.help||'请在实际网页或应用中操作。图片只能放大查看。')+(s.site?' 如果网页关掉了，刷新本指引可重新打开。':'');
   if(!el('tryAgain').hidden){
     if(['register','account'].includes(s.site)){
-      el('question').textContent=({start:'遇到弹窗或发不出验证码？',submit:'注册遇到问题？',polaris:'登录失败？'})[s.id]||'遇到问题？';
+      el('question').textContent=({start:'弹窗和验证码帮助',submit:'注册操作帮助',polaris:'登录帮助'})[s.id]||'操作帮助';
       el('answer').textContent=[s.help,'网页空白时，先确认普通网站能打开。可换手机热点后重试。重新打开可能需要重填表单。'].filter(Boolean).join(' ');
     }
     if(s.site==='chat'||s.site==='download'){
-      el('question').textContent=s.site==='download'?'下载没开始？':'网页打不开或登录失败？';
+      el('question').textContent=s.site==='download'?'下载帮助':'网页打不开或登录帮助';
       el('answer').textContent=(s.help||'')+' 若提示所在地区不受支持，请停止并联系助教。遇到页面加载失败，可重开原站。';
     }
   }
-  if(s.id==='subscription' && !tour)el('question').textContent='购买前要注意什么？';
+  if(s.id==='subscription' && !tour)el('question').textContent='购买说明';
   if(!gate && s.id==='orders'){
-    el('question').textContent='找不到订单？看邮箱找回图解';
+    el('question').textContent='用邮箱找回订单 · 看图解';
     el('answer').textContent=s.help;
   }
-  if(s.id==='target')el('question').textContent='兑换进度在哪看？';
-  if(!gate && s.id==='arrival')el('question').textContent='已兑换，但套餐没变？';
-  if(!gate && s.id==='pay')el('question').textContent='付款按钮是灰色的？';
+  if(s.id==='target')el('question').textContent='查看兑换进度';
+  if(!gate && s.id==='arrival')el('question').textContent='会员尚未生效时';
+  if(!gate && s.id==='pay')el('question').textContent='付款按钮无法点击时';
   if(!gate && s.site==='shop' && s.id!=='shop')el('retryText').textContent='返回商品页或查已付款的订单';
-  if(openProblem)el('question').textContent=showMacFix?'没有「仍要打开」按钮？':'Mac 打不开 Polaris？';
-  if(windowsPC && ['polOpen','polInstall'].includes(s.id))el('question').textContent='Windows 无法安装或打开？';
-  if(windowsPC && s.id==='download' && !gate)el('question').textContent='没找到 Windows 版？';
+  if(openProblem)el('question').textContent=showMacFix?'找不到「仍要打开」时':'Mac 打开帮助';
+  if(windowsPC && ['polOpen','polInstall'].includes(s.id))el('question').textContent='Windows 安装帮助';
+  if(windowsPC && s.id==='download' && !gate)el('question').textContent='查找 Windows 版';
   if(!gate && s.id==='polDownload'){
-    el('question').textContent='找不到下载或要检查系统版本？';
+    el('question').textContent='下载与系统版本';
     el('answer').textContent=s.help;
   }
   if(gate && s.site==='account' && s.phase===connect){
@@ -834,7 +823,7 @@ function render(){
 
   if(gate && s.site==='shop' && s.id!=='shop'){
     el('title').textContent='继续之前的订单';
-    el('tip').textContent='已付款请直接查订单。若未付款且原页面还在，请切回原页继续。';
+    el('tip').textContent='已付款请直接查订单。原下单页还开着时，展开下方「继续原订单」回到原步骤。';
   }
   if(s.id==='arrival' && gate){
     el('title').textContent='打开 ChatGPT 核对会员';
@@ -842,7 +831,16 @@ function render(){
   }
 
   if(gate && !resumeForm() && panel)el('tip').textContent=el('tip').textContent.replace('回到这里继续','回左侧继续');
-  if(!el('phoneHelp').hidden && s.id==='choose')el('question').textContent='手机号验证或其他问题？';
+  if(!el('phoneHelp').hidden && s.id==='choose')el('question').textContent='手机号验证与登录帮助';
+  if(resumeForm())el('question').textContent=s.site==='shop'?'继续原订单':'继续原注册页';
+  else if(s.id==='subscription')el('question').textContent='已付款或已有会员';
+  else if(s.id==='shop')el('question').textContent='查找已付款的订单';
+  else if(s.id==='redeem')el('question').textContent='兑换码无法使用时';
+  else if(opt)el('question').textContent=({
+    start:gate?'已有网络或打开网页遇阻':'已有账号或收不到验证码',
+    polDownload:'已安装或找不到下载入口',plan:'已有套餐，跳过购买',
+    kind:'查看一次性套餐',check:'已有账号或登录帮助',download:'已安装或下载帮助'
+  })[s.id]||el('question').textContent;
   el('help').hidden=last;
   const opening=!panel && (!trail.length || demo && history.state?.back!==true && ['subscription','polDownload','plan','choose','shop'].includes(s.id));
   el('save').textContent=!persistent&&!demo?'当前浏览器无法保存进度，请保持本页打开':
@@ -862,7 +860,7 @@ function render(){
     el('answer').textContent += mac?' 若网页被挡住，请从浏览器「窗口」菜单切回它。':' 若网页被挡住，按 Alt + Tab 切回操作窗口。';
   }
   if(!computer){
-    el('title').textContent=canPick?'你的上课电脑是哪一种？':'请用上课的电脑打开';
+    el('title').textContent=canPick?'选择上课电脑的系统':'请用上课的电脑打开';
     el('tip').textContent=canPick?'上方选择 Windows 或 Mac，即可查看对应操作。其他系统请先向助教确认兼容性。':'请在上课用的 Windows 或 Mac 电脑打开这个网址。手机可以先看图解。';
     el('context').hidden=true;
     el('where').textContent='课前指引';el('sample').textContent='Mac / Windows';
@@ -873,8 +871,7 @@ function render(){
   notifyParent();
 }
 // Combine completion and opening the next site into one explicit click.
-const selectedCard=()=>el('cardType').querySelector('input:checked')?.value;
-const launchNext=new Map([['polConnect','打开 ChatGPT'],['pay','已付款，查订单'],['target','已提交，查会员']]);
+const launchNext=new Map([['polConnect','打开 ChatGPT'],['pay','已付款，查订单'],['orders','已复制，去兑换'],['target','已提交，查会员']]);
 function label(){
   const opt=option(), jump=already.checked && opt;
   const ordinary=!jump && !isGate() && !pendingPanel && !!current.confirm &&
@@ -886,7 +883,7 @@ function label(){
   const external=current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
   button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
-  if(computer && (['target','card'].includes(current.id)||(mac && current.id==='polOpen')||current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
+  if(computer && (current.id==='target'||(mac && current.id==='polOpen')||current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
   const showMap=computer&&!jump&&!isGate()&&current.id==='polDownload';
   el('clientMap').hidden=!showMap;
   if(showMap){
@@ -919,7 +916,7 @@ function label(){
   if(el('retrySite').checked)el('action').textContent='重新打开'+retryName[current.site];
 
   if(ordinary && !tour){
-    const checkpoints={orders:'已拿到卡密',shop:'已选好套餐',package:'已看到下单邮箱',shopmail:'已核对金额',othercode:'已验证卡密',redeem:'已验证兑换码',buyNetwork:'已核对，继续',once:'已核对，继续',activate:'已有可用流量',pay:'已确认支付成功',arrival:'确认并继续',compose:'确认可以输入'};
+    const checkpoints={shop:'已选好套餐',package:'已看到下单邮箱',shopmail:'已核对金额',redeem:'已验证兑换码',buyNetwork:'已核对，继续',once:'已核对，继续',activate:'已有可用流量',pay:'已确认支付成功',arrival:'确认并继续',compose:'确认可以输入'};
     el('action').textContent=checkpoints[current.id]||'下一步';
     button.setAttribute('aria-label',el('action').textContent+'，'+current.confirm);
     if(launchNext.has(current.id)){
@@ -929,15 +926,7 @@ function label(){
     }
   }else button.removeAttribute('aria-label');
   if(el('retrySite').checked && current.site==='shop' && current.id!=='shop')el('action').textContent='返回订单选项';
-  if(!el('cardType').hidden){
-    const kind=selectedCard(),retry=el('retrySite').checked;
-    button.disabled=!kind&&!retry;
-    if(!retry){
-      el('action').textContent=!kind?'先选卡密类型':kind==='redeem'?(tour?'查看本站兑换':'打开会员兑换'):'查看兑换指引';
-      button.classList.toggle('launch',!tour&&kind==='redeem');
-      button.removeAttribute('aria-label');
-    }
-  }
+
 }
 function go(next){
   if(!next || next===current)return;
@@ -1055,12 +1044,6 @@ button.addEventListener('click',event=>{
     }
     launch(current);return;
   }
-  if(!el('cardType').hidden){
-    const kind=selectedCard();
-    if(kind==='redeem'&&!tour)launch(byId('redeem'));
-    else if(kind)go(byId(kind));
-    return;
-  }
   if(current.id==='subscription'){
     if(tour)go(byId('shop'));else launch(byId('shop'));
     return;
@@ -1086,19 +1069,18 @@ button.addEventListener('click',event=>{
       refs.account=refs.register;
       opened='account';
     }
-    const jump={polOpen:clientTour?'polConnect':null,buyNetwork:'activate',othercode:'target'};
+    const jump={polOpen:clientTour?'polConnect':null,buyNetwork:'activate'};
     const next=byId(jump[current.id])||steps[steps.indexOf(current)+1];
     if(!tour && launchNext.has(current.id))launch(next);
     else go(next);
   }
 });
 for(const control of [button,previous])control.addEventListener('keydown',e=>{if(e.repeat && [' ','Enter'].includes(e.key))e.preventDefault()});
-already.addEventListener('change',label);
-el('retrySite').addEventListener('change',label);
+already.addEventListener('change',()=>{el('retrySite').checked=false;label()});
+el('retrySite').addEventListener('change',()=>{already.checked=false;label()});
 el('memberActive').addEventListener('change',()=>{
   if(current.id==='arrival'&&!el('memberCheck').hidden)button.disabled=!el('memberActive').checked;
 });
-el('cardType').addEventListener('change',label);
 el('resumeOrder').addEventListener('click',event=>{
   event.preventDefault();
   if(el('resumeOrder').hidden||!computer||busy||pendingBack)return;
@@ -1111,8 +1093,8 @@ el('existingMember').addEventListener('click',event=>{
   else go(byId('arrival'));
 });
 el('help').addEventListener('toggle',()=>{
-  if(!el('help').open && el('retrySite').checked){
-    el('retrySite').checked=false;label();
+  if(!el('help').open && (already.checked || el('retrySite').checked)){
+    already.checked=false;el('retrySite').checked=false;label();
   }
 });
 guide.addEventListener('cancel',e=>e.preventDefault());
@@ -1203,7 +1185,7 @@ function changePlatform(value,redraw=true){
   if(!redraw)return;
   if(!wasComputer){pendingPanel=!panel&&isGate();remember('replace')}
   render();
-  if(checked&&option()){already.checked=true;label()}
+  if(checked&&option()){el('help').open=true;already.checked=true;label()}
   if(confirmed&&!el('memberCheck').hidden){el('memberActive').checked=true;button.disabled=false}
 }
 el('osPicker').addEventListener('change',event=>changePlatform(event.target.value));
@@ -1214,7 +1196,7 @@ guide.open=true;
 render();
 if(panel){
   const url=new URL(location.href);
-  if(option() && (handoff.get('choice')||url.searchParams.get('choice'))===option()[1]){already.checked=true;label()}
+  if(option() && (handoff.get('choice')||url.searchParams.get('choice'))===option()[1]){el('help').open=true;already.checked=true;label()}
   url.searchParams.delete('choice');
   if(url.hash.startsWith('#step-'))url.hash='';
   if(handoff.has('left'))url.hash='left';
