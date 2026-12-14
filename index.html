@@ -147,6 +147,10 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #pickIntro{font-size:14px;font-weight:600;color:var(--blue)}
 #mobilePreview{display:block;margin-top:16px;font-size:15px;color:#1957c9}
 @container(max-width:360px){#osPicker span{min-width:46px;padding-inline:8px;font-size:13px}header:has(#osPicker:not([hidden])){margin-inline:15px}header:has(#osPicker:not([hidden])) img{width:84px}}
+
+#imageNav{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+#imageNav button{font-size:14px;min-height:32px;padding:5px 14px;border-radius:16px;background:#334664;color:white}
+#imageNav button[aria-pressed=true]{background:white;color:#1659de}
 </style>
 
 
@@ -225,6 +229,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 </dialog>
 <dialog id="viewer" aria-labelledby="caption">
   <div id="caption"></div>
+  <nav id="imageNav" aria-label="本步图解" hidden></nav>
   <div id="whole" class="shot"></div>
   <button id="dismiss" type="button">返回这一步</button>
 </dialog>
@@ -268,7 +273,6 @@ function group(name,location,url){phase=name;where=location;site=url}
 function step(id,title,tip,sample,confirm,help='',option=null){
   steps.push({id,phase,where,site,title,tip,sample,confirm,help,option});
 }
-const installTip=mac?'在访达里点「下载」，双击刚下载的 .dmg 文件。':'在浏览器里按 Ctrl + J，打开刚下载的 ChatGPT 安装程序。若已进入微软商店，直接继续。';
 const fromMenu=mac?'访达 → 应用程序':'开始菜单';
 const downloadHelp=mac?'在浏览器右上角点下载箭头，确认文件已下完。若没有文件，回到官网下载页重新下载。':'按 Ctrl + J 查看下载记录。若安装被单位电脑限制，请让管理员协助。';
 const accountHelp='请用注册时的方式登录。以前用 Google 或 Apple 登录的同学，继续点同一个账号按钮。';
@@ -277,93 +281,57 @@ const openMacHelp='只在确认 Polaris 来自北极星官网、文件未被改�
 const openWinHelp='如果系统提示安装受限，请联系管理员。若检测到威胁或文件损坏，请停止操作。';
 
 group(network,'北极星','register');
-step('start','找到「创建账户」','在「创建账户」下方找到「邮箱」。深色和浅色页面的填写方式相同。','创建账户','我看到了邮箱框','读完须知，点弹窗右下方的「我知道了」。关掉弹窗后，就能看到邮箱框。',['我已有北极星账号','polaris','用已有账号登录']);
-step('email','填写常用邮箱','用现在就能收邮件的地址，稍后要收验证码。','✉　邮箱','邮箱已填好');
-step('send','点「发送验证码」','按钮在「验证码」输入框右边。点一次就好。','发送验证码','已点击发送','按钮是灰色的？先检查邮箱地址有没有漏掉 @ 或多打空格。');
-group(network,'收件箱');
-step('inbox','打开刚才填写的邮箱','在手机或电脑的邮箱里找到北极星邮件。保留注册页，把验证码记下来。','✉　验证码邮件','我收到了验证码','查看垃圾邮件并核对邮箱拼写。没收到就点「上一步」，等倒计时结束再发送。');
-group(network,'北极星','register');
-step('verify','回北极星填验证码','把邮件里的验证码填到「验证码」框，只在北极星填写。','验证码','验证码已填好');
-step('pw','设置北极星密码','在「密码」框输入新密码。请单独设置，别用邮箱密码。','密码　••••••••','密码已填好');
-step('repeat','再输入一次密码','在「确认密码」框里重复刚才的密码。','确认密码　••••••••','两次密码一致');
-step('invite','检查邀请码','这一栏通常会自动填好，保留原值即可。','邀请码　✓','邀请码已有内容','如果空着，刷新指引并重新打开北极星注册页。需要时重新填写表单。');
-step('agree','阅读服务条款','点「服务条款」查看。只有同意时，才勾选左边的方框。','☑　我已阅读并同意','我已同意并勾选');
-step('submit','点「创建账户」','若进入登录页，用刚注册的邮箱登录。若已看到「仪表盘」，请在下一步勾选已登录。出现报错时先别继续。','创建账户','注册已成功','验证码过期时重新发送。若邮箱已注册，请在登录页用原账号登录或找回密码。');
+step('start','填邮箱，点「发送验证码」','在「创建账户」下填常用邮箱，点验证码框右边的「发送验证码」。','邮箱 · 发送验证码','验证码已发送','如有须知，读完点「我知道了」。按钮是灰色时，检查邮箱拼写和空格。',['我已有北极星账号','polaris','用已有账号登录']);
+step('verify','查收并填写验证码','保留注册页，去邮箱找到北极星邮件，把验证码填回北极星。','验证码','验证码已填好','查看垃圾邮件，核对邮箱拼写。仍未收到，等倒计时结束后重新发送。');
+step('pw','设置北极星密码','在「密码」和「确认密码」里填两次相同的新密码，别用邮箱密码。','密码 · 确认密码','两次密码一致');
+step('submit','创建北极星账户','保留自动填好的邀请码。阅读并同意服务条款后，勾选方框，点「创建账户」。','创建账户','注册已成功','邀请码为空时从本指引重新打开注册页。验证码过期可重新发送。邮箱已注册可直接登录。');
 group(network,'北极星','account');
-step('polaris','填入北极星注册邮箱','用刚才注册的邮箱。如果已经看到账户首页，勾选下方选项。','邮箱','我已填好邮箱','如果仍在注册页，点表单底部的「登录」。',['我已进入北极星账户首页','system','检查电脑系统']);
-step('loginpw','输入北极星密码','填刚才为北极星设置的密码，别填邮箱密码。','密码','密码已填好','忘记密码时，点下方的「忘记密码？」。');
-step('loginbtn','点密码框下方的「登录」','等到页面显示自己的北极星账户，再回来确认。','登录','我已进入账户首页','若密码错误，检查是否使用了北极星的密码。可以在登录页找回密码。');
-group(connect,'上课电脑');
-step('system','确认上课电脑能安装应用',mac?'点苹果菜单 →「关于本机」。使用 ChatGPT 桌面版需要 macOS 14 或更高版本。':'按 Win + I，打开「系统 → 关于」，确认电脑是 Windows 10 或 11。安装要求以新版应用下载页为准。',mac?'macOS 14 或更高版本':'Windows 10 / 11','系统符合要求','公司电脑若限制安装，请先联系管理员。',['这台电脑已安装北极星 Polaris','polOpen','直接打开 Polaris']);
+step('polaris','登录北极星','输入北极星邮箱和密码，点「登录」。已看到「仪表盘」就直接下一步。','登录','我已进入仪表盘','仍在注册页时，点底部的「登录」。忘记密码可在登录页找回。');
 group(connect,'北极星','account');
-step('polDownload','找到「官方客户端」','在北极星「仪表盘」向下滚动，找到「官方客户端」这一排图标。','官方客户端','我看到了系统选项','若只看到登录页，请用刚才注册的北极星账号登录。',['已经下载好 Polaris 安装包','polFile','打开安装包']);
-step('polPick','点「'+(mac?'macOS':'Windows')+'」','在「官方客户端」里选择'+(mac?'苹果标志下的 macOS':'Windows 图标')+'，等浏览器下载完成。',mac?'macOS':'Windows','下载已完成',downloadHelp);
+step('polDownload','下载北极星客户端','在「仪表盘」往下找「官方客户端」，点「'+(mac?'macOS':'Windows')+'」。已下载可直接下一步。','Polaris','已下载 Polaris',downloadHelp+(mac?' 点苹果菜单 → 关于本机，确认系统为 macOS 14 或更高版本。':' 按 Win + I → 系统 → 关于，确认是 Windows 10 或 11。'),['电脑已安装 Polaris','polOpen','直接打开 Polaris']);
 group(connect,'下载文件夹');
-step('polFile','打开 Polaris 安装包',mac?'在访达的「下载」文件夹里，双击刚下载的 Polaris 磁盘映像。':'在 Edge 或 Chrome 按 Ctrl + J，找到从北极星官网下载的 Polaris 安装包，点「打开文件」。',mac?'Polaris · .dmg':'Polaris 安装包','安装窗口已打开',downloadHelp,['电脑上已经安装了 Polaris','polOpen','直接打开 Polaris']);
-step('polInstall','安装北极星客户端',mac?'将 Polaris 拖到 Applications（应用程序）文件夹，等复制完成。':'按安装向导提示点「安装」，完成后点「完成」。如果要求管理员权限，请联系电脑管理员。',mac?'Polaris → 应用程序':'安装 Polaris','已安装 Polaris',mac?openMacHelp:openWinHelp);
+step('polInstall','安装 Polaris',mac?'在访达的「下载」中双击 Polaris 安装包，把 Polaris 拖到 Applications（应用程序）。':'在浏览器按 Ctrl + J，打开刚下载的 Polaris 安装包，按提示点「安装」→「完成」。',mac?'Polaris → 应用程序':'安装 Polaris','已安装 Polaris',mac?openMacHelp:openWinHelp);
 group(connect,fromMenu);
-step('polOpen','打开 Polaris',mac?'在访达里打开「应用程序」，双击 Polaris。不要从安装盘里运行。':'按键盘上的 Windows 徽标键，输入 Polaris，点搜索结果里的应用。','Polaris','已看到客户端窗口',mac?openMacHelp:openWinHelp);
-group(connect,'北极星客户端');
-step('polLogin','登录北极星客户端','用刚才注册的北极星账号登录 Polaris。已登录的同学请核对账号。','北极星账号','已进入客户端','请使用北极星的登录信息。忘记密码时，回北极星官网登录页找回。');
+step('polOpen','打开并登录 Polaris',(mac?'在「应用程序」中双击 Polaris。':'按 Windows 键，搜索并打开 Polaris。')+'用刚才的北极星账号登录。','Polaris','已进入客户端',mac?openMacHelp:openWinHelp);
 group(connect,'北极星','account');
-step('plan','回北极星看「剩余流量」','第一次使用、没有套餐或流量已用完，请点下一步看套餐。已有有效订阅且有流量，才勾选下面一项。','剩余流量','我需要查看套餐','在「仪表盘」核对到期时间和流量。斜纹遮住的是示例账号的个人数据。网络套餐与 ChatGPT 会员分开。',['我有可用订阅和剩余流量','format','跳过购买']);
-step('packs','点顶部的「商店」','「商店」在「仪表盘」右边。打开后往下滚动，找到「全部」「周期性」「一次性」。','商店','我看到了套餐列表','已有可用订阅时，点上一步，勾选「我有可用订阅和剩余流量」即可跳过购买。');
-step('kind','选择套餐类型','按月、按季等计费，请点「周期性」。想看「一次性」套餐，请勾选下面一项，再按图操作。','周期性 / 一次性','我已点「周期性」','两类套餐的期限和流量规则可能不同，请先看清原站说明。截图中的价格只作示例。',['我想看一次性套餐','once','查看一次性套餐']);
-step('cycle','选好计费周期','在套餐卡片里点你需要的周期，例如「月付」。选中后查看价格变化。','选择计费周期','计费周期已选好','图片用月付示范，按自己的需要选择。点图放大可以查看完整的周期列表。');
-step('once','点「一次性」','点「周期性」右边的「一次性」，查看可选套餐的流量和期限说明。','一次性','我看到了单次计费的套餐');
-step('terms','核对流量、期限和金额','以你页面里的套餐为准。核对总价、流量和使用期限，看清续费规则，确实需要再购买。','套餐费用','我已核对并决定购买','配图为当时的商店界面，价格和库存可能变化。');
-step('buyNetwork','在所选套餐下点「购买」','找到你选的套餐卡片，点右下角的「购买」。先核对页面显示的订单信息。','购买','已查看购买信息','如果提示更换套餐会清空已有权益，请先确认是否接受，不要重复购买。');
-step('activate','按订单提示自行付款','核对最终金额，决定购买后在北极星完成支付。看到支付成功，再回顶部点「仪表盘」。','返回仪表盘','已付款并回到仪表盘','如果已经扣款但仍未生效，请先核对订单或联系北极星客服，不要再次付款。');
-step('format','确认套餐可用','在「仪表盘」确认有可用流量，再切回电脑上的 Polaris。','剩余流量','有可用流量','若刚付款，请刷新仪表盘核对订单。还没有生效时不要重复付款。');
+step('plan','查看流量，按需购买','在北极星网页的「仪表盘」看剩余流量。没有可用流量，点顶部「商店」查看套餐。','剩余流量 · 商店','已打开商店','请同时核对订阅有效期。北极星套餐和 ChatGPT 会员是两项独立服务。',['订阅有效且有剩余流量','polConnect','跳过购买']);
+step('kind','选择套餐类型','按月或按季使用，点「周期性」并选好计费周期。想买一次性套餐，勾选下方选项。','周期性 / 一次性','已选好计费周期','套餐价格和可用流量以当前页面为准。',['我选一次性套餐','once','查看一次性套餐']);
+step('buyNetwork','核对套餐后点「购买」','检查周期、流量和续费规则。确认合适再点套餐右下角「购买」，查看订单。','购买','已查看订单','更换套餐可能影响已有权益，请先看清提示。');
+step('once','选择一次性套餐','点「一次性」，核对流量、期限和价格。确认合适再点套餐右下角「购买」，查看订单。','一次性 · 购买','已查看订单','更换套餐可能影响已有权益，请先看清提示。');
+step('activate','付款后查看剩余流量','核对订单总额，决定购买后再付款。支付成功后回「仪表盘」，确认已有可用流量。','返回仪表盘','已有可用流量','若已扣款却未生效，请查订单或联系北极星客服，不要重复付款。');
 group(connect,'北极星客户端');
-step('polConnect','在 Polaris 中连接','在客户端首页使用连接开关。等状态显示已连接后，保持客户端运行。','Polaris · 连接','已连接','如果没有可用线路，检查客户端账号和套餐是否正确。若软件已经连接，不要再次点开关。');
+step('polConnect','在 Polaris 中连接','打开客户端首页的连接开关。显示「已连接」后保持运行，再打开 ChatGPT。','Polaris · 连接','已连接','如果没有可用线路，检查客户端账号和套餐是否正确。若软件已经连接，不要再次点开关。');
 group(login,'chatgpt.com','chat');
-step('check','确认 ChatGPT 能打开','看到 ChatGPT 的登录入口或对话框后再继续。如果提示所在地区不受支持，请停止并联系助教。','ChatGPT','我看到了 ChatGPT',proxyHelp+' 重新载入 ChatGPT，按页面提示完成浏览器验证。');
-step('signin','点「登录」','首次使用可点旁边的「免费注册」。如果已经登录，勾选下方选项。','登录 / 注册','账号页面已打开',accountHelp,['网页已经登录了上课账号','accountok','核对上课账号']);
-step('id','输入自己的账号','用邮箱登录时，在这里填邮箱，再点「继续」。以前用 Google 或 Apple 登录的，请点上方对应选项。','继续','已提交账号',accountHelp);
-step('auth','完成账号验证','查看刚才填写的邮箱，按官方页面提示填验证码或密码。用 Google 或 Apple 时，按原登录方式完成授权。','验证账号','已通过验证','收不到邮件时先检查垃圾邮件。验证码只填到官方登录页。出现额外验证时，请按官方提示完成。');
-step('profile','确认能看到对话框','首次注册请按页面提示补全资料。网页上出现对话框后，再看是否有自己的头像或账户菜单。','ChatGPT 对话框','网页已登录','若网页要求额外验证，请按官方页面提示完成。请勿向第三方提供密码或登录凭据。');
-step('accountok','核对上课账号','点网页里的头像，确认能看到账户信息。记住这次用的邮箱和登录方式，桌面端继续用它。','个人账号','上课账号已确认',accountHelp);
+step('check','登录或注册 ChatGPT','点右上角「登录」，首次使用点「免费注册」。若提示所在地区不受支持，请停止并联系助教。','登录 / 注册','账号页面已打开',proxyHelp,['网页已登录上课账号','accountok','核对上课账号']);
+step('id','完成账号验证','填邮箱，点「继续」，按官网提示输入密码或邮件验证码。用 Google 或 Apple 注册的，选原来的登录方式。','继续','已通过验证','收不到邮件请检查垃圾邮件。验证码只填在官方登录页。');
+step('accountok','确认上课账号','新用户按提示补全资料。看到对话框后，点头像查看账号，记住邮箱和登录方式，桌面端也用它。','个人账号','上课账号已确认',accountHelp);
 group(topup,'本次工作坊');
 step('subscription','开通 ChatGPT 会员','本次工作坊需要付费会员。请为刚才核对的上课账号开通，已有会员无需重复购买。','课前必选','去清风无限代充','请先确认服务可用。清风无限是第三方服务，付费不能解除地区限制或代替手机验证。请勿向第三方提供登录凭据。');
 group(topup,'清风无限 · 第三方服务','shop');
 step('shop','找到 ChatGPT 商品','在清风无限首页向下滚动，点 ChatGPT 下面的「选购」。','选购','我看到了套餐列表','这是第三方服务。请自行核对服务商和售后条款，不要把登录密码、验证码或 Session 交给第三方。');
-step('package','选择自行兑换的套餐','看清套餐名称、期限和交付方式。给自己的账号充值，请选「卡密交付」或「本站兑换码」，避开成品账号。','卡密交付 · 自行兑换','我已选好套餐','图中用 Plus 举例，实际价格、可用性和服务费以结账页为准。');
-step('buy','查看下单须知','核对「你的订单」里的规格和数量，再点「立即购买」查看说明。','立即购买','我看到了下单须知');
-step('shopterms','确认交付方式','读完须知，确认收到卡密后还要自己兑换。决定购买再点「继续下单」。','继续下单','我看到了结账页');
-step('shopmail','填写下单邮箱','在原站填能立即收信的邮箱。之后用它领取卡密或找回订单。','下单邮箱','下单邮箱已核对');
-step('total','核对实付金额','看清商品金额、手续费和实际支付总额。请以你当前订单为准。','实付金额','实付金额已核对');
-step('pay','在原站自行付款','如果决定购买，完成页面验证后点「继续付款」。等原订单显示支付成功再确认。','继续付款','订单显示支付成功','若已扣款但仍在处理中，请先查订单或联系原站客服，不要重复付款。');
+step('package','选自行兑换的套餐','选「卡密交付」或「本站兑换码」，避开成品账号。核对期限和数量，点「立即购买」，读完须知再点「继续下单」。','自行兑换','已进入结账页','图中用 Plus 举例。请确认自己能按订单说明兑换后再下单。');
+step('shopmail','填下单邮箱，核对总额','填能收信的邮箱，用于领取卡密或找回订单。核对商品金额、手续费和实付总额。','下单邮箱 · 实付金额','已核对邮箱和金额');
+step('pay','在原站自行付款','决定购买后，完成验证并点「继续付款」。订单显示支付成功后，再查卡密。','继续付款','订单显示支付成功','若已扣款但仍在处理中，请先查订单或联系原站客服，不要重复付款。');
 group(topup,'清风无限 · 我的订单','orders');
-step('orders','找到刚买的卡密','在原订单里查看卡密和兑换说明。找不到订单时，点「邮箱找回订单」，用刚填的下单邮箱查找。','我的订单','我已拿到卡密','也可以查看下单邮箱里的交付邮件。卡密请自己保管，不要发到群里。');
-step('delivery','核对订单指定的兑换入口','查看订单上的兑换说明。只有订单明确写着「本站兑换」时，才勾选下面一项。其他卡密请打开原订单指定的兑换页。','订单里的兑换说明','已打开订单指定的兑换页','如果兑换方式不清楚，请先查订单说明，避免将卡密填到错误的网站。',['订单明确写着本站兑换','redeem','打开本站兑换页']);
+step('orders','取卡密，看兑换说明','在订单或邮件里找到卡密，打开订单指定的兑换页。只有写明「本站兑换」时才勾选下方选项。','我的订单','已打开订单指定的兑换页','找不到订单可点「邮箱找回订单」，填下单邮箱。请自己保管卡密。',['订单明确写着本站兑换','redeem','打开本站兑换页']);
 group(topup,'原订单指定的兑换页');
 step('othercode','验证订单卡密','只在订单指定的兑换页填写卡密，按提示验证。若要求提供账号密码、登录验证码或 Session，请停止操作。','兑换卡密','已验证卡密');
 group(topup,'清风无限 · 会员兑换','redeem');
-step('redeem','填入本站兑换码','在「本站兑换码」输入框粘贴订单提供的兑换码。','本站兑换码','兑换码已填好');
-step('validate','点「验证兑换码」','等待页面显示验证结果。如果卡密不适用，请回原订单核对兑换入口。','验证兑换码','兑换码已验证');
+step('redeem','验证本站兑换码','在「本站兑换码」里粘贴订单提供的兑换码，点「验证兑换码」。','本站兑换码','兑换码已验证','若卡密不适用，请回原订单核对兑换入口。');
 group(topup,'兑换页');
-step('target','核对账号和套餐','确认目标账号是上课要用的账号。若要求提供密码、登录验证码、Cookie 或 Session，请停止操作并联系售后。','目标账号与套餐','账号和套餐一致','没有安全的兑换方式时，请暂停兑换，通过原订单咨询退款或售后。');
-step('submitcode','在兑换页确认兑换','核对无误后按兑换页提示提交。请保留订单号，以便查询进度。','确认兑换','兑换已提交');
+step('target','核对账号和套餐，确认兑换','确认是上课账号和所选套餐再提交。若要求密码、登录验证码、Cookie 或 Session，请停止并联系售后。','确认兑换','兑换已提交','保留订单号以便查询。无法安全兑换时，请通过原订单咨询退款或售后。');
 group(topup,'ChatGPT 官网','chat');
 step('arrival','确认会员已生效','在 ChatGPT 点头像 → 设置，核对上课账号和当前套餐。仅有付款记录不能确认会员已生效。','课前必选','确认并继续','若尚未生效，请回原订单查进度，不要重复付款。使用免费账号请返回开通会员。');
 group(app,'chatgpt.com','download');
 step('download','下载 ChatGPT 桌面版',mac?'点「Download for macOS」，下载含 Codex 的新版 ChatGPT。':'点「Download for Windows」，下载含 Codex 的新版 ChatGPT。若进入 Microsoft Store，请继续。',mac?'Download for macOS':'Download for Windows','下载已完成',downloadHelp);
 group(app,'下载文件夹');
-step('installer','打开 ChatGPT 安装包',installTip,mac?'ChatGPT.dmg':'ChatGPT 安装程序','安装窗口已打开',downloadHelp);
-step('install','安装 ChatGPT',mac?'把 ChatGPT 图标拖到右边的 Applications 文件夹，等复制完成。':'按安装程序提示完成安装。若在 Microsoft Store，认准发布者 OpenAI，点「获取」或「安装」。',mac?'ChatGPT → 应用程序':'发布者 · OpenAI','ChatGPT 已安装',mac?downloadHelp:'如果公司电脑禁用了 Microsoft Store，请联系管理员。不要安装同名的第三方应用。');
+step('install','安装 ChatGPT',mac?'在访达「下载」中双击 ChatGPT.dmg，把 ChatGPT 拖到 Applications（应用程序）。':'按 Ctrl + J 打开安装包，按提示安装。若进入微软商店，认准发布者 OpenAI，点「获取」或「安装」。',mac?'ChatGPT → 应用程序':'发布者 · OpenAI','已安装 ChatGPT',downloadHelp);
 group(app,fromMenu);
-step('open','打开电脑上的 ChatGPT',mac?'在「访达 → 应用程序」中打开新版 ChatGPT，别选 ChatGPT Classic。':'按 Windows 徽标键，搜索 ChatGPT，打开新版应用。若同时出现 ChatGPT Classic，请选 ChatGPT。','ChatGPT','已看到桌面应用');
-group(app,'ChatGPT 桌面端');
-step('desktop','在应用里点「登录」','点「继续登录」或「Sign in with ChatGPT」，等待登录页打开。','登录','登录页已打开',accountHelp,['桌面端已登录上课账号','switch','继续进入 Codex']);
-step('allow','用刚才的上课账号登录','在浏览器里核对账号后继续。如果询问是否打开 ChatGPT 或 Codex，请点「打开」。','打开 ChatGPT','已回到桌面应用','如果浏览器显示成功但软件没有打开，请切回应用。仍显示登录时，重新点登录并允许打开应用。');
-step('deskcheck','检查桌面端登录结果','在应用中打开个人菜单，确认显示的是上课账号。','个人账号','桌面端账号正确',accountHelp);
+step('desktop','打开并登录 ChatGPT','从'+fromMenu+'打开 ChatGPT，点「继续登录」。用上课账号完成验证，浏览器询问时点「打开」返回应用。','ChatGPT','已登录桌面应用',accountHelp+' 请选新版 ChatGPT，避免打开 Classic。');
 group(code,'ChatGPT 桌面端');
-step('switch','打开左上角的切换菜单','点桌面应用左上角的 ChatGPT 名称。已经显示 Codex 时，勾选下面一项。','ChatGPT','切换菜单已展开','展开应用左边栏，确认不是浏览器里的 ChatGPT。',['左上角已经是 Codex','new','查看新对话入口']);
-step('choose','选择「Codex」','切换成功后，应用左上角会显示 Codex。','ChatGPT　→　Codex','我看到了 Codex','请找应用左上角的菜单，不要在输入框上方的「聊天 / 工作」里找。若没有 Codex，请更新桌面应用并核对账号和工作区权限。');
+step('choose','切换到 Codex','点桌面应用左上角的「ChatGPT」，选择「Codex」。已经显示 Codex 就直接下一步。','ChatGPT → Codex','我看到了 Codex','展开左侧栏，确认打开的是桌面应用。仍找不到 Codex，请更新应用并核对账号和工作区权限。');
 group(code,'Codex');
-step('new','点「新对话」','它在左侧栏顶部，英文界面叫 New chat。','＋　新对话','新对话已打开','如果提示选择项目，可选自己的课堂文件夹。无需打开包含公司机密的目录。');
-step('compose','点一下任务输入框','先看左上角是否写着 Codex，再点任务输入框。光标闪烁且没有登录或权限提示时，再点下一步。无需发送。','│　描述你的任务','我已进入 Codex，能输入','若显示登录、权限或额度提示，请先核对上课账号和当前工作区，按提示处理后再确认。');
+step('compose','试试能否输入任务','点左侧「新对话」（New chat），再点任务输入框。能看到光标闪烁就可以了，无需发送。','描述你的任务','可以输入任务','若提示选择项目，可选课堂文件夹。出现登录、权限或额度提示，请先核对上课账号和工作区。');
 step('ready','课前准备已完成','你已确认可以在 Codex 新对话里输入。上课时请带上这台电脑和充电器。','✓　Codex 已就绪','');
 
 return steps;
@@ -397,20 +365,20 @@ function buildExamples(mac){return {
   total:['shop-checkout','核对实付金额，价格以原站为准',[284,595,465,38],[244,467,546],'down'],
   pay:['shop-checkout','自行决定是否付款',[284,741,465,47],[244,591,546],'down'],
   orders:['shop-orders','找不到订单时用邮箱找回',[776,233,108,38],[618,103,413],'down'],
-  redeem:['shop-redeem','只填符合订单说明的本站码',[69,560,509,51],[22,396,601],'down'],
+  redeem:['shop-redeem','填本站兑换码，再点验证兑换码',[69,560,509,51],[22,396,601],'down',[[69,623,509,46]]],
   validate:['shop-redeem','点验证兑换码',[69,623,509,46],[22,471,601],'down'],
   intro:['start','找到「创建账户」',[495,173,130,40],[354,58,412],'down'],
-  start:['start','找到邮箱输入框',[399,279,322,45],[354,131,412],'down'],
+  start:['start','填邮箱，再点发送验证码',[593,382,128,45],[354,237,412],'down',[[399,279,322,45]]],
   email:['start','填能收信的邮箱',[399,279,322,45],[354,170,412],'down'],
   send:['start','点这里收验证码',[593,382,128,45],[354,274,412],'down'],
   verify:['start','填邮件里的验证码',[399,382,194,45],[354,278,412],'down'],
-  pw:registerField('设置北极星密码',484),
+  pw:['start','两处填写相同的新密码',[399,587,322,45],[354,446,412],'down',[[399,484,322,45]]],
   repeat:registerField('再填一次相同密码',587),
   invite:registerField('这里应已自动填好',690),
   agree:['start','同意条款后勾选这里',[398,758,22,22],[354,645,412],'down'],
-  submit:['start','点这里提交注册',[399,807,322,45],[354,688,412],'down'],
+  submit:['start','同意条款后勾选，再点创建账户',[399,807,322,45],[354,664,412],'down',[[398,758,22,22]]],
   existing:['start','已有账号，从这里登录',[399,921,322,45],[354,783,412],'down'],
-  polaris:['polaris','填注册时用的邮箱',[399,426,322,45],[354,285,412],'down'],
+  polaris:['polaris','填北极星邮箱和密码，再点登录',[399,635,322,45],[274,401,572],'down',[[399,426,322,45],[399,521,322,45]]],
   loginpw:accountField('填北极星的密码',521),
   loginbtn:accountField('点登录进入账户',635),
   check:['check','找到登录或注册入口',[961,8,144,47],[853,0,267],'up'],
@@ -420,13 +388,17 @@ function buildExamples(mac){return {
   install:mac?['install.jpg','把左边的图标拖到右边',[780,412,264,244],[201,255,916],'drag']:null,
   desktop:['desktop','点「继续登录」',[26,269,411,65],[0,118,463],'down'],
   switch:['select-codex','点左上角的名称',[8,56,108,33],[0,mac?0:42,256],'left'],
-  choose:['select-codex','点第二项 Codex',[16,147,144,46],[0,101,256],'left'],
+  choose:['select-codex','点左上角的名称，再选 Codex',[16,147,144,46],[0,44,309],'left',[[8,56,108,33]]],
   new:['new','在侧栏点新对话',[17,119,110,39],[0,35,390],'left'],
   compose:['compose','点这里，检查输入光标',[32,172,399,55],[0,0,473],'down'],
 };}
 let examples=buildExamples(mac);
 const sitePreview={shop:"shop",orders:"orders",redeem:"redeem",register:'intro',account:'polaris',chat:'check',download:'download'};
-const examplesByPass={format:"format",packs:"packs",once:"once",shop:"shop",redeem:"redeem",check:'check',polaris:'existing',new:'new',switch:'switch'};
+const examplesByPass={polConnect:'format',once:'once',redeem:'redeem',check:'check',polaris:'existing'};
+const extraPictures={
+  plan:['packs'],kind:['cycle'],once:['onceTerms','onceBuy'],buyNetwork:['terms'],
+  activate:['format'],package:['buy','shopterms'],shopmail:['total'],compose:['new']
+};
 const picNode=id=>document.getElementById(id);
 const viewer=picNode('viewer');
 let selectedExample;
@@ -460,6 +432,13 @@ function paint(container,entry,wide){
     svg.innerHTML='<rect x="'+(x-2*scale)+'" y="'+(y-2*scale)+'" width="'+(w+4*scale)+'" height="'+(h+4*scale)+'" rx="'+(7*scale)+'" fill="none" stroke="#ed2638" stroke-width="'+(2.5*scale)+'"/>'+
       '<g transform="translate('+tx+' '+ty+') rotate('+angle+') scale('+scale+')" stroke-linecap="round" stroke-linejoin="round" fill="none">'+
       '<path d="'+arrow+'" stroke="white" stroke-width="9"/><path d="'+arrow+'" stroke="#e71930" stroke-width="5.5"/></g>';
+    for(const [x,y,w,h] of entry[5]||[]){
+      const box=svg.firstElementChild.cloneNode();
+      for(const [key,value] of Object.entries({x:x-2*scale,y:y-2*scale,width:w+4*scale,height:h+4*scale})){
+        box.setAttribute(key,value);
+      }
+      svg.prepend(box);
+    }
     container.append(svg);
     if(wide)container.style.width='min(92vw, '+(73*width/height)+'dvh, '+Math.min(1250,W*2)+'px)';
     container.classList.add('loaded');
@@ -472,11 +451,11 @@ function paint(container,entry,wide){
 }
 function showExample(s,gate,skip){
   const id=skip?examplesByPass[skip]:gate?sitePreview[s.site]:s.id;
-  const activeId=trail.includes('once')?({terms:'onceTerms',buyNetwork:'onceBuy'}[id]||id):id;
+  const activeId=gate||skip?id:({check:'signin'}[id]||id);
   const entry=computer && examples[activeId];
   picNode('context').hidden=!!entry;
   picNode('picture').hidden=!entry;
-  selectedExample=entry;
+  selectedExample=entry && [entry,...(extraPictures[activeId]||[]).map(key=>examples[key])];
   if(!entry){
     if(skip){picNode('where').textContent=byId(skip).where;picNode('sample').textContent=s.option?.[0]||'已确认'}
     else if(computer){picNode('where').textContent=s.where;picNode('sample').textContent=s.sample}
@@ -489,8 +468,24 @@ function showExample(s,gate,skip){
 picNode('enlarge').addEventListener('click',event=>{
   if(!selectedExample||!viewer.showModal)return;
   event.preventDefault();
-  picNode('caption').textContent=selectedExample[1];
-  paint(picNode('whole'),selectedExample,true);
+  const nav=picNode('imageNav');
+  nav.replaceChildren();
+  nav.hidden=selectedExample.length<2;
+  function display(index){
+    const entry=selectedExample[index];
+    picNode('caption').textContent=entry[1];
+    paint(picNode('whole'),entry,true);
+    Array.from(nav.children).forEach((item,i)=>item.setAttribute('aria-pressed',String(i===index)));
+  }
+  selectedExample.forEach((entry,i)=>{
+    const item=document.createElement('button');
+    item.type='button';
+    item.textContent='图 '+(i+1);
+    item.title=entry[1];
+    item.onclick=e=>{e.stopPropagation();display(i)};
+    nav.append(item);
+  });
+  display(0);
   viewer.showModal();
 });
 viewer.addEventListener('click',()=>viewer.close());
@@ -505,26 +500,36 @@ const walkthrough=previewId==='walk';
 const clientTour=['client','copy'].includes(previewId);
 const tour=walkthrough||previewId==='plans'||clientTour;
 const phonePreview=previewId==='phone';
-const phoneSteps=new Set(['auth','profile','desktop','allow','deskcheck','switch','choose','new','compose']);
+const phoneSteps=new Set(['id','accountok','desktop','choose','compose']);
 const membershipPreview=previewId==='membership';
 const demo=membershipPreview || phonePreview || tour || previewId==='topup' || previewId==='split';
 const key='kaiwu-workshop-codex-v3'+(demo?'-preview-'+previewId:'');
 const previous=el('previous'), trailKey=key+'-route';
 // Older bookmarks and in-progress sessions continue on the official client.
 const oldClientIds=new Set(['getclient','clientfile','clientopen','clientinstall','runclient','openImport','limits','generate','device','copy','paste','import','select','route','proxy']);
+// Old in-progress sessions resume at the matching merged instruction.
+const mergedIds=new Map(Object.entries({
+  email:'start',send:'start',inbox:'verify',repeat:'pw',invite:'submit',agree:'submit',
+  loginpw:'polaris',loginbtn:'polaris',system:'polDownload',polPick:'polDownload',
+  polFile:'polInstall',polLogin:'polOpen',packs:'plan',cycle:'kind',terms:'buyNetwork',
+  format:'polConnect',signin:'check',auth:'id',profile:'accountok',buy:'package',
+  shopterms:'package',total:'shopmail',delivery:'orders',validate:'redeem',
+  submitcode:'target',installer:'install',open:'desktop',allow:'desktop',
+  deskcheck:'desktop',switch:'choose',new:'compose'
+}));
 function resumeId(id){
-  if(oldClientIds.has(id))return 'system';
+  if(oldClientIds.has(id))return 'polDownload';
   if(id==='done'||(typeof id==='string'&&id.startsWith('buddy')))return 'ready';
-  return id;
+  return mergedIds.get(id)||id;
 }
 const byId=id=>steps.find(s=>s.id===id);
 let saved, persistent=true;
 try { saved=localStorage.getItem(key) } catch { persistent=false }
 let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':'start'):byId(resumeId(saved))||steps[0];
-if(tour&&!walkthrough)current=byId(previewId==='plans'?'packs':'system');
+if(tour&&!walkthrough)current=byId(previewId==='plans'?'plan':'polDownload');
 if(phonePreview)current=byId('choose');
 if(membershipPreview)current=byId('subscription');
-const purchaseFlow=['packs','kind','cycle','once','terms','buyNetwork','activate'];
+const purchaseFlow=['kind','buyNetwork','once','activate'];
 let opened='', dock=false, busy=false, blocked=false, reviewing=false;
 const refs={};
 const recoverySites=new Set(['register','account','chat','download']);
@@ -538,13 +543,14 @@ const gates={
   register:['注册魔法上网','看到「创建账户」后，回到这里继续。我们会一步步带你进入 Codex。','我已经能打开 ChatGPT','check','打开 ChatGPT 检查连接'],
   account:['进入北极星账户','打开登录页，回到这张卡片查看下一步。'],
   chat:['检查网络连接','打开 ChatGPT 官网，等页面加载后回到这里。'],
-  download:['安装 ChatGPT 桌面版','Codex 在 ChatGPT 桌面应用里。请先打开官方下载页。','电脑上已经装好 ChatGPT','open','继续打开桌面应用'],
+  download:['安装 ChatGPT 桌面版','Codex 在 ChatGPT 桌面应用里。请先打开官方下载页。','电脑上已经装好 ChatGPT','desktop','打开桌面应用'],
 };
 function isGate(){return !tour && !reviewing && !!current.site && opened!==current.site}
 function resumeForm(){
   return isGate() && current.site==='register' && current.id!=='start';
 }
 function option(){
+  if(previewId==='plans' && current.id==='plan')return null;
   if(resumeForm())return ['刚才的注册页还开着','resume','继续这一步'];
   if(!isGate())return current.option;
   const gate=gates[current.site];
@@ -560,18 +566,22 @@ function validTrail(ids,step){
 // Build the ordinary route without treating a purchase or verification as completed.
 function defaultTrail(step){
   const ids=steps.slice(0,steps.indexOf(step)).map(item=>item.id);
-  if(ids.includes('activate'))ids.splice(ids.indexOf('packs'),purchaseFlow.length);
-  else if(ids.includes('cycle') && step.id==='once')ids.splice(ids.indexOf('cycle'),1);
+  if(ids.includes('activate'))ids.splice(ids.indexOf('kind'),purchaseFlow.length);
+  else if(ids.includes('buyNetwork') && step.id==='once')ids.splice(ids.indexOf('buyNetwork'),1);
   else if(ids.includes('once'))ids.splice(ids.indexOf('once'),1);
   if(ids.includes('arrival'))ids.splice(ids.indexOf('shop'),ids.indexOf('arrival')-ids.indexOf('shop')+1);
-  if(ids.includes('othercode'))ids.splice(ids.indexOf('othercode'),1);
+  if(step.id==='redeem')ids.splice(ids.indexOf('othercode'),1);
+  else if(ids.includes('redeem'))ids.splice(ids.indexOf('redeem'),1);
   return ids;
 }
 function loadTrail(){
   try{
     const savedRoute=JSON.parse(localStorage.getItem(trailKey));
     if(resumeId(savedRoute?.at)===current.id && Array.isArray(savedRoute.ids)){
-      const earlier=savedRoute.ids.filter(id=>byId(id) && steps.indexOf(byId(id))<steps.indexOf(current));
+      const mapped=savedRoute.ids.map(resumeId);
+      const earlier=[...new Set(mapped)]
+        .filter(id=>byId(id) && steps.indexOf(byId(id))<steps.indexOf(current))
+        .filter(id=>id!=='buyNetwork'||!mapped.includes('once'));
       if(earlier.length && validTrail(earlier,current))return earlier;
     }
   }catch{}
@@ -618,15 +628,18 @@ previous.addEventListener('click',event=>{
   }else returnToStep();
 });
 function progress(){
-  const purchase=purchaseFlow.includes(current.id);
   const single=current.id==='once'||trail.includes('once');
+  const onsite=current.id==='redeem'||trail.includes('redeem');
+  const planDemo=previewId==='plans' && (current.id==='plan'||purchaseFlow.includes(current.id));
+  const clientDemo=clientTour && !['plan',...purchaseFlow].includes(current.id);
   const seq=steps.filter(s=>s.phase===current.phase && s.id!=='ready' &&
-    purchaseFlow.includes(s.id)===purchase && s.id!==(single?'cycle':'once'));
-  if(clientTour)for(const id of ['plan','format']){const i=seq.findIndex(s=>s.id===id);if(i>=0)seq.splice(i,1)}
+    s.id!==(single?'buyNetwork':'once') && s.id!==(onsite?'othercode':'redeem') &&
+    (!clientDemo || !['plan',...purchaseFlow].includes(s.id)) &&
+    (!planDemo||s.id==='plan'||purchaseFlow.includes(s.id)));
   const n=seq.indexOf(current), last=n<0;
   const bars=tracks;
   el('phase').textContent=last?'已完成':current.phase;
-  el('counter').textContent=current.phase===topup?(current.id==='arrival'?'确认会员':current.id==='subscription'?'课前必选':'代充指引'):last?'✓':purchase?'开通订阅 '+(n+1)+' / '+seq.length:('第 '+(n+1)+' / '+seq.length+' 步');
+  el('counter').textContent=current.phase===topup?(current.id==='arrival'?'确认会员':current.id==='subscription'?'课前必选':'代充指引'):last?'✓':('第 '+(n+1)+' / '+seq.length+' 步');
   const rail=el('rail');
   rail.replaceChildren();
   for(const phase of bars){
@@ -651,7 +664,7 @@ function render(){
   guide.dataset.step=s.id;
   const canPick=!isMobile||tour;
   const showPicker=canPick && (!computer || s.id==='start' ||
-    ['system','polDownload','polPick','polFile','polInstall','polOpen','polLogin','polConnect'].includes(s.id) ||
+    ['polDownload','polInstall','polOpen','polConnect'].includes(s.id) ||
     s.phase===app || (s.phase===code && !last));
   el('osPicker').hidden=!showPicker;
   el('guideName').hidden=showPicker && !demo;
@@ -668,7 +681,7 @@ function render(){
   el('retrySite').checked=false;
   const openProblem=mac && ['polInstall','polOpen'].includes(s.id);
   el('appleHelp').hidden=!openProblem;
-  el('winInstallHelp').hidden=!windowsPC||!['download','installer','install'].includes(s.id);
+  el('winInstallHelp').hidden=!windowsPC||!['download','install'].includes(s.id);
   el('existingMember').hidden=!computer || s.id!=='subscription';
   el('memberCheck').hidden=!computer || s.id!=='arrival' || gate || tour;
   el('memberActive').checked=false;
@@ -694,7 +707,7 @@ function render(){
     (s.help||'请在实际网页或应用中操作。图片只能放大查看。')+(s.site?' 如果网页关掉了，刷新本指引可重新打开。':'');
   if(!el('tryAgain').hidden){
     if(['register','account'].includes(s.site)){
-      el('question').textContent=({send:'按钮是灰色的？',invite:'邀请码为空？',submit:'注册遇到问题？',loginpw:'忘记密码？',loginbtn:'登录失败？'})[s.id]||'遇到问题？';
+      el('question').textContent=({start:'遇到弹窗或发不出验证码？',submit:'注册遇到问题？',polaris:'登录失败？'})[s.id]||'遇到问题？';
       el('answer').textContent=[s.help,'网页空白时，先确认普通网站能打开。可换手机热点后重试。重新打开可能需要重填表单。'].filter(Boolean).join(' ');
     }
     if(s.site==='chat'||s.site==='download'){
@@ -705,9 +718,9 @@ function render(){
   if(openProblem)el('question').textContent='Mac 打不开 Polaris？';
   if(windowsPC && ['polOpen','polInstall'].includes(s.id))el('question').textContent='Windows 无法安装或打开？';
   if(windowsPC && s.id==='download' && !gate)el('question').textContent='没找到 Windows 版？';
-  if(!gate && ['polDownload','polPick'].includes(s.id)){
-    el('question').textContent='没找到下载入口？';
-    el('answer').textContent='请在北极星网页顶部点「仪表盘」，往下找「官方客户端」。已下载的同学可在上一项勾选跳过。';
+  if(!gate && s.id==='polDownload'){
+    el('question').textContent='找不到下载或要检查系统版本？';
+    el('answer').textContent=s.help;
   }
   if(gate && s.site==='account' && s.phase===connect){
     el('title').textContent='回到北极星仪表盘';
@@ -722,7 +735,7 @@ function render(){
   if(gate && !resumeForm() && panel)el('tip').textContent=el('tip').textContent.replace('回到这里继续','回左侧继续');
   if(!el('phoneHelp').hidden && s.id==='choose')el('question').textContent='手机号验证或其他问题？';
   el('help').hidden=last;
-  const opening=!panel && (!trail.length || demo && history.state?.back!==true && ['subscription','system','packs','choose','shop'].includes(s.id));
+  const opening=!panel && (!trail.length || demo && history.state?.back!==true && ['subscription','polDownload','plan','choose','shop'].includes(s.id));
   el('save').textContent=!persistent&&!demo?'当前浏览器无法保存进度，请保持本页打开':
     !opening?'':walkthrough?'演练不会注册、付款或更改网络':tour?'仅看图解，不会触发实际操作':demo?'单独预览，不改变正式进度':'进度保存在这台电脑上';
   if(walkthrough && s.id==='ready'){
@@ -735,7 +748,7 @@ function render(){
   previous.disabled=previous.hidden;
   previous.title=trail.length?'返回「'+byId(trail.at(-1)).title+'」':'返回开始选项';
   el('stepNav').hidden=!computer;
-  button.hidden=!s.confirm || (tour && s.id===(walkthrough?'ready':previewId==='plans'?'format':'polConnect'));
+  button.hidden=!s.confirm || (tour && s.id===(walkthrough?'ready':previewId==='plans'?'activate':'polConnect'));
   if(!gate && s.site && dock){
     el('answer').textContent += mac?' 若网页被挡住，请从浏览器「窗口」菜单切回它。':' 若网页被挡住，按 Alt + Tab 切回操作窗口。';
   }
@@ -750,19 +763,21 @@ function render(){
   guide.scrollTop=0;
   notifyParent();
 }
+// Combine completion and opening the next site into one explicit click.
+const launchNext=new Map([['polConnect','打开 ChatGPT'],['pay','已付款，查订单'],['target','已兑换，查会员']]);
 function label(){
   const opt=option(), jump=already.checked && opt;
   const ordinary=!jump && !isGate() && !pendingPanel && !!current.confirm &&
-    !['ready','subscription','delivery'].includes(current.id) &&
+    !['ready','subscription'].includes(current.id) &&
     !el('retrySite').checked;
   // Show the eligibility note at entry and before a purchase, not at every branch.
   el('policy').hidden=!computer || tour || !((firstVisit()&&!panel) ||
-    (current.id==='terms'&&!isGate()) || current.id==='subscription');
+    (['buyNetwork','once'].includes(current.id)&&!isGate()) || current.id==='subscription');
   const external=current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
   button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
   if(computer && (current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
-  const showMap=computer&&!jump&&!isGate()&&['polDownload','polPick'].includes(current.id);
+  const showMap=computer&&!jump&&!isGate()&&current.id==='polDownload';
   el('clientMap').hidden=!showMap;
   if(showMap){
     el('context').hidden=true;
@@ -793,9 +808,14 @@ function label(){
   if(el('retrySite').checked)el('action').textContent='重新打开'+retryName[current.site];
 
   if(ordinary && !tour){
-    const checkpoints={terms:'已核对，继续',activate:'已确认付款成功',pay:'已确认支付成功',arrival:'确认并继续',compose:'确认可以输入'};
+    const checkpoints={buyNetwork:'已核对，继续',once:'已核对，继续',activate:'已有可用流量',pay:'已确认支付成功',arrival:'确认并继续',compose:'确认可以输入'};
     el('action').textContent=checkpoints[current.id]||'下一步';
     button.setAttribute('aria-label',el('action').textContent+'，'+current.confirm);
+    if(launchNext.has(current.id)){
+      el('action').textContent=launchNext.get(current.id);
+      button.setAttribute('aria-label',el('action').textContent);
+      button.classList.add('launch');
+    }
   }else button.removeAttribute('aria-label');
 }
 function go(next){
@@ -885,7 +905,13 @@ function launch(target){
       other=window.open(accountHome?'https://polaris.edu2026.cn/#/dashboard':sites[site][1],'_blank',features);
     }
   } catch {other=null}
-  if(!other){popupWarning();return}
+  if(!other){
+    // Retrying the window must not ask for another payment or redemption.
+    if(launchNext.has(current.id) && target!==current){
+      opened='';go(target);
+    }
+    popupWarning();return;
+  }
   try {other.opener=null;other.focus()} catch {}
   refs[site]=other;
   dock=!!features;
@@ -921,8 +947,10 @@ button.addEventListener('click',event=>{
       refs.account=refs.register;
       opened='account';
     }
-    const jump={polLogin:clientTour?'polConnect':null,cycle:'terms',delivery:'othercode',othercode:'target'};
-    go(byId(jump[current.id])||steps[steps.indexOf(current)+1]);
+    const jump={polOpen:clientTour?'polConnect':null,buyNetwork:'activate',othercode:'target'};
+    const next=byId(jump[current.id])||steps[steps.indexOf(current)+1];
+    if(!tour && launchNext.has(current.id))launch(next);
+    else go(next);
   }
 });
 for(const control of [button,previous])control.addEventListener('keydown',e=>{if(e.repeat && [' ','Enter'].includes(e.key))e.preventDefault()});
