@@ -13,7 +13,6 @@ body{margin:0;background:var(--paper);min-height:100vh}
 [hidden],#notice:empty{display:none!important}
 dialog{border:0;background:transparent;padding:0;max-width:none;max-height:100dvh;width:min(516px,100%);color:inherit;overflow:auto;margin:auto;outline:none;container-type:inline-size}
 dialog::backdrop{background:var(--paper)}
-dialog.dock{margin-left:0;width:min(100%,var(--width));left:0;right:auto}
 header,footer{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:500;margin:20px 32px 16px}
 header img{width:106px}
 section{background:#fff;border-radius:26px;padding:30px 34px 20px;box-shadow:0 12px 30px -14px #305ba237,0 1px 4px #284e8821;margin:0 20px;border:1px solid #fff}
@@ -29,7 +28,7 @@ input{width:16px;height:16px;margin:0;accent-color:var(--blue)}
 button{background:var(--blue);color:white;font:inherit;font-size:17px;font-weight:650;border:none;border-radius:13px;width:100%;min-height:54px;display:flex;justify-content:center;align-items:center;gap:10px;margin-top:20px;padding:12px;box-shadow:0 4px 9px #1a5feb24;cursor:pointer;touch-action:manipulation}
 button svg{width:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 button.launch svg{transform:rotate(-45deg)}
-button:hover{background:#104dc8}button:active{transform:translateY(1px)}
+button:hover{background:#104dc8}button:active{background:#1043b5}
 :focus-visible:not(dialog){outline:3px solid #84baff;outline-offset:3px}
 details{margin-top:16px;font-size:14px}summary{cursor:pointer;color:#536781;text-align:center;list-style:none}summary::-webkit-details-marker{display:none}
 summary:after{content:'⌄';display:inline-block;margin-left:7px;vertical-align:2px}
@@ -61,8 +60,45 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   h1{margin-top:15px;font-size:23px}#tip{min-height:0}button{min-height:46px}details,button{margin-top:12px}
 }
 @media(max-height:610px){#picture{max-width:310px;margin:auto}header img{width:80px}}
-#workspace{display:flex;align-items:center;min-height:100vh}
-#workspace #guide{position:relative;inset:auto}
+/* Card geometry depends on the viewport only. Only the instructions scroll. */
+#workspace{display:flex;align-items:center;height:100dvh}
+#workspace #guide[open]{
+  position:relative;inset:auto;display:grid;
+  height:min(744px,100dvh);overflow:clip;
+  grid-template-rows:76px minmax(0,1fr) 42px;
+  grid-template-columns:minmax(0,1fr);
+}
+#guide.panel{width:min(472px,100%)}
+#guide>header,#guide>footer{margin-block:0}
+#guide>section{min-height:0;display:flex;flex-direction:column}
+#guide>section>*{flex:none}
+#guide #stepBody{
+  flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;
+  overflow-anchor:none;scrollbar-width:thin;outline-offset:-2px;
+  margin-inline:-5px;padding:2px 5px 5px;
+  display:flex;flex-direction:column;
+}
+#stepBody>*{flex:none}
+#stepBody #picture{width:100%;margin-block:0}
+#stepBody #help{margin-top:auto;padding-top:14px}
+#guide #stepNav{flex:none;height:56px;margin-top:12px;grid-template-rows:100%}
+#guide #stepNav button{min-height:0;padding-block:4px}
+@media(max-height:750px){
+  #workspace #guide[open]{grid-template-rows:58px minmax(0,1fr) 32px}
+  #guide #stepNav{height:54px;margin-top:9px}
+  #stepBody #help{padding-top:9px}
+}
+@media(max-height:620px){
+  #workspace #guide[open]{grid-template-rows:48px minmax(0,1fr) 24px}
+  #guide>section{padding-block:13px 12px}
+  #guide #status{margin:6px 0 8px}
+  #guide #stepNav{height:52px;margin-top:6px}
+}
+@media(max-height:400px){
+  #workspace #guide[open]{grid-template-rows:44px minmax(0,1fr) 8px}
+  #guide #save{display:none}
+  #guide>section{padding-block:8px}
+}
 #standby{min-height:100dvh;padding:32px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #standby h2{margin:16px 0 6px}
 #standby button{width:auto;padding:10px 22px;background:white;color:#1957c9;font-size:15px;min-height:42px}
@@ -80,8 +116,8 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #appleHelp .appleStop{color:#874115;font-size:13px}
 #winInstallHelp p{margin-top:10px}
 #winInstallHelp a{display:inline-block;margin-top:10px;color:#1853ba}
-#stepNav{display:grid;grid-template-columns:minmax(106px, 36%) minmax(0,1fr);gap:12px;margin-top:18px}
-#stepNav button{margin:0;min-width:0;gap:7px;line-height:1.35;min-height:50px;padding:8px 10px}
+#stepNav{display:grid;grid-template-columns:minmax(106px, 36%) minmax(0,1fr);gap:12px}
+#stepNav button{margin:0;min-width:0;gap:7px;line-height:1.3;padding:4px 10px}
 #previous{background:#f0f5ff;color:#2055b4;border:1px solid #cbddfa;box-shadow:none}
 #previous:hover:enabled{background:#e3edff;border-color:#95b9f6}
 #previous:disabled{background:#f6f8fc;color:#8794a9;border-color:#e4eaf4;cursor:default;transform:none}
@@ -92,7 +128,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   #stepNav button svg{width:17px}
   #action{overflow-wrap:anywhere}
 }
-@media(max-height:720px){#stepNav{margin-top:12px}#stepNav button{min-height:51px}}
+
 
 #policy{font-size:13px;line-height:1.55;padding:9px 12px;border-radius:10px}
 #policy{margin-top:10px;background:#fff5e4;color:#79501b}
@@ -120,8 +156,6 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 .zoomIcon{pointer-events:none;position:absolute;bottom:7px;right:7px;width:24px;height:24px;padding:4px;stroke:white;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;background:#0f2138a6;border-radius:7px;opacity:0}
 #enlarge:hover .zoomIcon,#enlarge:focus-visible .zoomIcon{opacity:1}
 @media(hover:none){.zoomIcon{opacity:1}}
-#save:empty{display:none}
-#guide:has(#save:empty) section{margin-bottom:18px}
 #guideName{font-size:14px}
 #guide[data-preview="true"] #guideName{color:#2057a6;font-weight:600}
 #phoneHelp{background:transparent;border:1px solid #d9e6fb}
@@ -175,42 +209,44 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   <div id="pickIntro" hidden>请选择上课电脑的系统</div>
   <div id="rail"></div>
   <div id="status"><strong id="phase"></strong><span id="counter"></span></div>
-  <figure id="picture" hidden>
-    <a id="enlarge" aria-haspopup="dialog">
-      <div class="shot" id="detail"></div>
-      <svg class="zoomIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>
-    </a>
-  </figure>
-  <div id="clientMap" hidden>
-    <div class="mapHeader">官方客户端<span>位置示意</span></div>
-    <div class="mapRow"><span>iOS</span><span>Android</span><span data-os="mac">macOS</span><span data-os="win">Windows</span><span>Linux</span><span>OpenWrt</span></div>
+  <div id="stepBody" role="region" aria-label="当前步骤说明" tabindex="0">
+    <figure id="picture" hidden>
+      <a id="enlarge" aria-haspopup="dialog">
+        <div class="shot" id="detail"></div>
+        <svg class="zoomIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg>
+      </a>
+    </figure>
+    <div id="clientMap" hidden>
+      <div class="mapHeader">官方客户端<span>位置示意</span></div>
+      <div class="mapRow"><span>iOS</span><span>Android</span><span data-os="mac">macOS</span><span data-os="win">Windows</span><span>Linux</span><span>OpenWrt</span></div>
+    </div>
+    <div id="context"><span id="where"></span><strong id="sample"></strong></div>
+    <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
+    <p id="policy" hidden>中国大陆不在 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noreferrer noopener">OpenAI 支持地区</a>内，账号可能受限。请先确认再付款。</p>
+    <a id="mobilePreview" href="?preview=walk" hidden>先在手机上预览电脑操作步骤 ›</a>
+    <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
+    <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
+    <a id="existingMember" href="#memberCheck" hidden>已有付费会员？核对当前套餐 ›</a>
+    <p id="notice" role="status"></p>
+    <details id="help"><summary id="question">遇到问题？</summary>
+    <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>查看手机验证与接码说明 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
+    <div id="winInstallHelp" hidden><p>请在上课用的 Windows 电脑上打开官网。如果直接跳到 Microsoft Store，找到 OpenAI 发布的 ChatGPT，按提示安装。</p><a href="https://learn.chatgpt.com/docs/app/windows" target="_blank" rel="noopener noreferrer">查看 Windows 官方安装说明 ↗</a></div>
+    <aside id="appleHelp" aria-labelledby="appleTitle" hidden>
+      <div class="appleHeading"><strong id="appleTitle">Mac 提示打不开 Polaris？</strong><a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">苹果图解 ↗</a></div>
+      <p>仅在提示无法验证开发者或未公证，且确认是北极星官网原版时继续。</p>
+      <ol>
+        <li>点左上角苹果菜单 →「系统设置」。</li>
+        <li>点「隐私与安全性」，下拉到「安全性」。</li>
+        <li>核对拦截的是 Polaris，点<strong>「仍要打开」</strong>，按提示验证后点「打开」。</li>
+      </ol>
+      <p class="appleStop">提示有恶意软件、会损坏电脑或文件已损坏时，请停止操作并联系助教。</p>
+    </aside>
+    </details>
   </div>
-  <div id="context"><span id="where"></span><strong id="sample"></strong></div>
-  <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
-  <p id="policy" hidden>中国大陆不在 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noreferrer noopener">OpenAI 支持地区</a>内，账号可能受限。请先确认再付款。</p>
-  <a id="mobilePreview" href="?preview=walk" hidden>先在手机上预览电脑操作步骤 ›</a>
-  <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
-  <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
   <nav id="stepNav" aria-label="步骤导航">
     <button id="previous" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>上一步</button>
     <button id="primary" type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
   </nav>
-  <a id="existingMember" href="#memberCheck" hidden>已有付费会员？核对当前套餐 ›</a>
-  <p id="notice" role="status"></p>
-  <details id="help"><summary id="question">遇到问题？</summary>
-  <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>查看手机验证与接码说明 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
-  <div id="winInstallHelp" hidden><p>请在上课用的 Windows 电脑上打开官网。如果直接跳到 Microsoft Store，找到 OpenAI 发布的 ChatGPT，按提示安装。</p><a href="https://learn.chatgpt.com/docs/app/windows" target="_blank" rel="noopener noreferrer">查看 Windows 官方安装说明 ↗</a></div>
-  <aside id="appleHelp" aria-labelledby="appleTitle" hidden>
-    <div class="appleHeading"><strong id="appleTitle">Mac 提示打不开 Polaris？</strong><a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">苹果图解 ↗</a></div>
-    <p>仅在提示无法验证开发者或未公证，且确认是北极星官网原版时继续。</p>
-    <ol>
-      <li>点左上角苹果菜单 →「系统设置」。</li>
-      <li>点「隐私与安全性」，下拉到「安全性」。</li>
-      <li>核对拦截的是 Polaris，点<strong>「仍要打开」</strong>，按提示验证后点「打开」。</li>
-    </ol>
-    <p class="appleStop">提示有恶意软件、会损坏电脑或文件已损坏时，请停止操作并联系助教。</p>
-  </aside>
-  </details>
 </section>
 <footer id="save"></footer>
 </dialog>
@@ -690,7 +726,7 @@ function render(){
   // Keep troubleshooting in reach when the app is first launched, including after skipping installation.
   const showMacFix=computer && mac && s.id==='polOpen';
   const appleHelp=el('appleHelp');
-  if(showMacFix)el('stepNav').before(appleHelp);
+  if(showMacFix)el('help').before(appleHelp);
   else if(appleHelp.parentNode!==el('help'))el('help').append(appleHelp);
   appleHelp.hidden=!computer||!openProblem;
   el('answer').hidden=openProblem && !showMacFix;
@@ -699,7 +735,6 @@ function render(){
   el('memberCheck').hidden=!computer || s.id!=='arrival' || gate || tour;
   el('memberActive').checked=false;
   button.disabled=!el('memberCheck').hidden;
-  guide.classList.toggle('dock',dock && !last && !gate);
   guide.classList.toggle('ready',last);
   el('notice').textContent='';
   el('help').open=false;
@@ -773,7 +808,7 @@ function render(){
     for(const id of ['rail','status','primary','option','help','save'])el(id).hidden=true;
   }
   label();
-  guide.scrollTop=0;
+  el('stepBody').scrollTop=0;
   notifyParent();
 }
 // Combine completion and opening the next site into one explicit click.
@@ -837,9 +872,8 @@ function go(next){
   reviewing=reviewing && !!next.site && next.site===current.site;
   current=next;blocked=false;
   remember('push');render();
-  // When the learner clicks the guide, Safari may put it above the other window.
-  // Re-focus only the active web step, synchronously inside the click.
-  if (dock && current.site && !isGate()) {
+  // A full-width fallback may cover the site. In split view keep focus on the guide.
+  if (!panel && dock && current.site && !isGate()) {
     try {refs[current.site]?.focus()} catch {}
   }
 }
@@ -875,9 +909,14 @@ function geometry(){
     right:'popup=yes,left='+(left+edge+10)+',top='+(top+4)+',width='+Math.max(480,w-edge-18)+',height='+Math.max(450,h-94)
   };
 }
+function showNotice(text){
+  const notice=el('notice');
+  notice.textContent=text;
+  if(text)notice.scrollIntoView({block:'nearest'});
+}
 function popupWarning(){
   blocked=true;
-  el('notice').textContent=mac&&safariBrowser?'窗口被拦截了。请在 Safari「设置 → 网站 → 弹出式窗口」中允许本页，再点一次。':'窗口被拦截了。点地址栏旁的弹窗拦截图标，允许本页打开窗口后再试。';
+  showNotice(mac&&safariBrowser?'窗口被拦截了。请在 Safari「设置 → 网站 → 弹出式窗口」中允许本页，再点一次。':'窗口被拦截了。点地址栏旁的弹窗拦截图标，允许本页打开窗口后再试。');
 }
 function beginSplit(){
   const url=new URL(location.href);
@@ -905,7 +944,7 @@ function restoreMain(message=''){
   trail=loadTrail();
   opened='';reviewing=false;pendingPanel=false;
   remember('replace');render();
-  if(message)el('notice').textContent=message;
+  if(message)showNotice(message);
 }
 el('returnGuide').onclick=()=>restoreMain('请继续用本页指引，点蓝色按钮打开原网站。');
 function launch(target){
@@ -928,7 +967,6 @@ function launch(target){
   try {other.opener=null;other.focus()} catch {}
   refs[site]=other;
   dock=!!features;
-  guide.style.setProperty('--width',panel?'100%':'clamp(380px,33vw,472px)');
   opened=site;reviewing=false;
   if(target!==current)go(target);
   else {blocked=false;render()}
@@ -1004,7 +1042,7 @@ window.addEventListener('focus',()=>{
   try {
     if(refs[current.site]?.closed && current.id!=='submit'){
       opened='';dock=false;render();
-      el('notice').textContent='操作页面已关闭。重新打开后，指引会接着当前步骤。';
+      showNotice('操作页面已关闭。重新打开后，指引会接着当前步骤。');
     }
   }catch{}
 });
@@ -1039,7 +1077,7 @@ el('help').addEventListener('toggle',()=>{
 el('phoneHelp').addEventListener('click',e=>{e.preventDefault();showPhoneHelp()});
 el('phoneBack').addEventListener('click',()=>el('phoneDialog').close());
 el('phoneDialog').addEventListener('close',()=>{
-  if(el('help').open){el('help').open=false;el('question').focus({preventScroll:true});guide.scrollTop=0}
+  if(el('help').open){el('help').open=false;el('question').focus({preventScroll:true});el('stepBody').scrollTop=0}
 });
 function saveOS(){
   try{sessionStorage.setItem(osKey,selectedOS)}catch{}
@@ -1067,6 +1105,7 @@ function changePlatform(value,redraw=true){
 el('osPicker').addEventListener('change',event=>changePlatform(event.target.value));
 if(computer&&validOS(requestedOS))saveOS();
 if(computer)remember('replace');
+guide.classList.toggle('panel',panel);
 guide.open=true;
 render();
 if(panel){
