@@ -70,11 +70,16 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 .arranged i{border:2px solid #577ccf;border-radius:7px;background:white;flex:2}
 .arranged i:first-child{background:#1c61dd;flex:1;border-color:#1c61dd}
 
-#appleHelp ol{margin:12px 0;padding-left:23px}
-#appleHelp li+li{margin-top:7px}
-#appleHelp p{color:#884515}
+#appleHelp{margin-top:14px;padding:13px 15px;border:1px solid #dbe6fa;border-radius:14px;background:#f4f8ff;font-size:14px;line-height:1.5}
+.appleHeading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px}
+#appleTitle{font-size:15px;color:#163c78}
+#appleHelp a{color:#1957c9;font-size:13px;text-underline-offset:3px}
+#appleHelp ol{margin:9px 0;padding-left:20px}
+#appleHelp li+li{margin-top:5px}
+#appleHelp li::marker,#appleHelp li strong{font-weight:650;color:#134ebc}
+#appleHelp .appleStop{color:#874115;font-size:13px}
 #winInstallHelp p{margin-top:10px}
-#winInstallHelp a,#appleHelp a{display:inline-block;margin-top:10px;color:#1853ba}
+#winInstallHelp a{display:inline-block;margin-top:10px;color:#1853ba}
 #stepNav{display:grid;grid-template-columns:minmax(106px, 36%) minmax(0,1fr);gap:12px;margin-top:18px}
 #stepNav button{margin:0;min-width:0;gap:7px;line-height:1.35;min-height:50px;padding:8px 10px}
 #previous{background:#f0f5ff;color:#2055b4;border:1px solid #cbddfa;box-shadow:none}
@@ -195,15 +200,16 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   <details id="help"><summary id="question">遇到问题？</summary>
   <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>查看手机验证与接码说明 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
   <div id="winInstallHelp" hidden><p>请在上课用的 Windows 电脑上打开官网。如果直接跳到 Microsoft Store，找到 OpenAI 发布的 ChatGPT，按提示安装。</p><a href="https://learn.chatgpt.com/docs/app/windows" target="_blank" rel="noopener noreferrer">查看 Windows 官方安装说明 ↗</a></div>
-  <div id="appleHelp" hidden>
+  <aside id="appleHelp" aria-labelledby="appleTitle" hidden>
+    <div class="appleHeading"><strong id="appleTitle">Mac 提示打不开 Polaris？</strong><a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">苹果图解 ↗</a></div>
+    <p>仅在提示无法验证开发者或未公证，且确认是北极星官网原版时继续。</p>
     <ol>
-      <li>先从「应用程序」尝试打开 Polaris。</li>
-      <li>点左上角苹果菜单 →「系统设置」→「隐私与安全性」，向下滚动到「安全性」。</li>
-      <li>确认提示对应 Polaris，再点「仍要打开」。再次核对后点「打开」。</li>
+      <li>点左上角苹果菜单 →「系统设置」。</li>
+      <li>点「隐私与安全性」，下拉到「安全性」。</li>
+      <li>核对拦截的是 Polaris，点<strong>「仍要打开」</strong>，按提示验证后点「打开」。</li>
     </ol>
-    <p>如果提示含恶意软件、将损坏电脑或文件已损坏，请停止。没有这个按钮时，不要关闭系统安全保护。</p>
-    <a href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noopener noreferrer">查看 Apple 官方图解 ↗</a>
-  </div>
+    <p class="appleStop">提示有恶意软件、会损坏电脑或文件已损坏时，请停止操作并联系助教。</p>
+  </aside>
   </details>
 </section>
 <footer id="save"></footer>
@@ -277,7 +283,7 @@ const fromMenu=mac?'访达 → 应用程序':'开始菜单';
 const downloadHelp=mac?'在浏览器右上角点下载箭头，确认文件已下完。若没有文件，回到官网下载页重新下载。':'按 Ctrl + J 查看下载记录。若安装被单位电脑限制，请让管理员协助。';
 const accountHelp='请用注册时的方式登录。以前用 Google 或 Apple 登录的同学，继续点同一个账号按钮。';
 const proxyHelp='确认北极星客户端登录的是购买套餐的账号，套餐仍有效，客户端显示已连接。';
-const openMacHelp='只在确认 Polaris 来自北极星官网、文件未被改动，且系统仅提示无法验证开发者或未公证时继续。';
+const openMacHelp='先从「应用程序」双击 Polaris，出现拦截提示后再去设置里查看。仍找不到按钮，请联系助教或电脑管理员，不要关闭系统安全保护。';
 const openWinHelp='如果系统提示安装受限，请联系管理员。若检测到威胁或文件损坏，请停止操作。';
 
 group(network,'北极星','register');
@@ -292,7 +298,7 @@ step('polDownload','下载北极星客户端','在「仪表盘」往下找「官
 group(connect,'下载文件夹');
 step('polInstall','安装 Polaris',mac?'在访达的「下载」中双击 Polaris 安装包，把 Polaris 拖到 Applications（应用程序）。':'在浏览器按 Ctrl + J，打开刚下载的 Polaris 安装包，按提示点「安装」→「完成」。',mac?'Polaris → 应用程序':'安装 Polaris','已安装 Polaris',mac?openMacHelp:openWinHelp);
 group(connect,fromMenu);
-step('polOpen','打开并登录 Polaris',(mac?'在「应用程序」中双击 Polaris。':'按 Windows 键，搜索并打开 Polaris。')+'用刚才的北极星账号登录。','Polaris','已进入客户端',mac?openMacHelp:openWinHelp);
+step('polOpen','打开并登录 Polaris',(mac?'打开访达 →「应用程序」，双击 Polaris。':'按 Windows 键，搜索并打开 Polaris。')+'用刚才的北极星账号登录。','Polaris','已进入客户端',mac?openMacHelp:openWinHelp);
 group(connect,'北极星','account');
 step('plan','查看流量，按需购买','在北极星网页的「仪表盘」看剩余流量。没有可用流量，点顶部「商店」查看套餐。','剩余流量 · 商店','已打开商店','请同时核对订阅有效期。北极星套餐和 ChatGPT 会员是两项独立服务。',['订阅有效且有剩余流量','polConnect','跳过购买']);
 step('kind','选择套餐类型','按月或按季使用，点「周期性」并选好计费周期。想买一次性套餐，勾选下方选项。','周期性 / 一次性','已选好计费周期','套餐价格和可用流量以当前页面为准。',['我选一次性套餐','once','查看一次性套餐']);
@@ -527,6 +533,7 @@ let saved, persistent=true;
 try { saved=localStorage.getItem(key) } catch { persistent=false }
 let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':'start'):byId(resumeId(saved))||steps[0];
 if(tour&&!walkthrough)current=byId(previewId==='plans'?'plan':'polDownload');
+if(previewId==='client' && new URL(location.href).searchParams.get('step')==='polOpen')current=byId('polOpen');
 if(phonePreview)current=byId('choose');
 if(membershipPreview)current=byId('subscription');
 const purchaseFlow=['kind','buyNetwork','once','activate'];
@@ -680,7 +687,13 @@ function render(){
   el('retryText').textContent='重新打开'+(retryName[s.site]||'网页')+'，保留当前步骤';
   el('retrySite').checked=false;
   const openProblem=mac && ['polInstall','polOpen'].includes(s.id);
-  el('appleHelp').hidden=!openProblem;
+  // Keep troubleshooting in reach when the app is first launched, including after skipping installation.
+  const showMacFix=computer && mac && s.id==='polOpen';
+  const appleHelp=el('appleHelp');
+  if(showMacFix)el('stepNav').before(appleHelp);
+  else if(appleHelp.parentNode!==el('help'))el('help').append(appleHelp);
+  appleHelp.hidden=!computer||!openProblem;
+  el('answer').hidden=openProblem && !showMacFix;
   el('winInstallHelp').hidden=!windowsPC||!['download','install'].includes(s.id);
   el('existingMember').hidden=!computer || s.id!=='subscription';
   el('memberCheck').hidden=!computer || s.id!=='arrival' || gate || tour;
@@ -715,7 +728,7 @@ function render(){
       el('answer').textContent=(s.help||'')+' 若提示所在地区不受支持，请停止并联系助教。遇到页面加载失败，可重开原站。';
     }
   }
-  if(openProblem)el('question').textContent='Mac 打不开 Polaris？';
+  if(openProblem)el('question').textContent=showMacFix?'没有「仍要打开」按钮？':'Mac 打不开 Polaris？';
   if(windowsPC && ['polOpen','polInstall'].includes(s.id))el('question').textContent='Windows 无法安装或打开？';
   if(windowsPC && s.id==='download' && !gate)el('question').textContent='没找到 Windows 版？';
   if(!gate && s.id==='polDownload'){
@@ -776,7 +789,7 @@ function label(){
   const external=current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
   button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
-  if(computer && (current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
+  if(computer && ((mac && current.id==='polOpen')||current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
   const showMap=computer&&!jump&&!isGate()&&current.id==='polDownload';
   el('clientMap').hidden=!showMap;
   if(showMap){
