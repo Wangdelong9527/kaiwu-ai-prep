@@ -105,6 +105,23 @@ figcaption span:last-child{font-size:13px;color:#405e89;white-space:nowrap}
 #guide[data-step="start"] #tip{min-height:0}
 #guide[data-step="start"] #picture{max-width:355px;margin-inline:auto}
 @media(max-height:760px){#guide[data-step="start"] #picture{max-width:287px}}
+
+#phoneHelp{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;margin-top:12px;background:#edf4ff;color:#1551bd;text-decoration:none;font-size:14px;font-weight:600;border-radius:10px}
+#phoneHelp span{font-size:21px;line-height:1}
+#phoneDialog::backdrop{background:#0b1b36ad}
+#phoneDialog section{margin-block:12px}
+#phoneDialog h1{margin-top:8px}
+.phoneTag{font-size:14px;color:#2054bf}
+#phoneShot{margin:14px 0;border-radius:11px;border:1px solid #dbe5f3;aspect-ratio:400/208}
+.phoneRisk,.phoneNote,#phoneDemo{font-size:14px;line-height:1.55}
+.phoneRisk{padding:10px 12px;border-radius:10px;background:#fff4e4;color:#764718}
+.phoneNote,#phoneDemo{margin-top:10px}
+.phoneActions{display:flex;gap:9px;margin-top:15px}
+.phoneActions>*{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:11px;text-align:center;font-size:15px;font-weight:600;padding:8px;margin:0}
+#phoneBack{flex:1;background:#eef4ff;color:#184eae;box-shadow:none}
+#phoneLink{flex:1.65;background:var(--blue);color:white;text-decoration:none}
+#phoneOfficial{display:block;text-align:center;margin-top:12px;color:#455b7d;font-size:13px}
+@media(max-height:740px){#guide:has(#phoneHelp:not([hidden])) #picture{max-width:292px;margin:auto}#phoneShot{max-width:310px;margin:10px auto}}
 </style>
 
 
@@ -130,6 +147,7 @@ figcaption span:last-child{font-size:13px;color:#405e89;white-space:nowrap}
   <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
   <p id="policy" hidden>中国大陆未列入 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noreferrer noopener">OpenAI 支持地区</a>。即使网络能打开网页，账号仍可能受限。请勿为此先付款。</p>
   <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
+  <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>提示验证手机号？查看接码说明 <span aria-hidden="true">›</span></a>
   <nav id="stepNav" aria-label="步骤导航">
     <button id="previous" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>上一步</button>
     <button id="primary" type="button"><span class="nextLabel"><span id="action"></span><small id="result" hidden></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
@@ -146,6 +164,22 @@ figcaption span:last-child{font-size:13px;color:#405e89;white-space:nowrap}
 <div id="standby" hidden><div class="arranged" aria-hidden="true"><i></i><i></i></div>
 <h2 id="progressTitle">正在打开分屏指引</h2><p id="progressTip" role="status">请稍等。左侧出现蓝色按钮后，点它打开原网站。</p>
 <button id="returnGuide">没有看到小窗口，在本页继续</button></div>
+<dialog id="phoneDialog" aria-labelledby="phoneTitle" aria-describedby="phoneIntro">
+  <section>
+    <strong class="phoneTag">Codex · 手机验证</strong>
+    <h1 id="phoneTitle">需要验证手机号？</h1>
+    <p id="phoneIntro">仅在 OpenAI 提示验证手机号时处理。请优先使用本人能持续控制、受支持的手机号。</p>
+    <div id="phoneShot" class="shot" aria-hidden="true"></div>
+    <p class="phoneRisk">清风无限提供第三方单次接码，商家注明失败不退换。临时号码可能无法通过验证，也可能影响今后找回账号。</p>
+    <p class="phoneNote">不要把密码或登录验证码发给别人。验证通过后，回到桌面应用继续。</p>
+    <div class="phoneActions">
+      <button id="phoneBack" type="button" autofocus>返回原步骤</button>
+      <a id="phoneLink" target="_blank" rel="noopener noreferrer">查看清风无限说明 ↗</a>
+    </div>
+    <p id="phoneDemo" hidden>图解演练不会打开外部网站。</p>
+    <a id="phoneOfficial" href="https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like" target="_blank" rel="noopener noreferrer">OpenAI 手机验证说明</a>
+  </section>
+</dialog>
 <dialog id="viewer" aria-labelledby="caption">
   <div id="caption"></div>
   <div id="whole" class="shot"></div>
@@ -433,7 +467,9 @@ const guide=el('guide'), button=el('primary'), already=el('already');
 const previewId=new URL(location.href).searchParams.get('preview');
 const walkthrough=previewId==='walk';
 const tour=walkthrough||previewId==='plans'||previewId==='copy';
-const demo=tour || previewId==='topup' || previewId==='split';
+const phonePreview=previewId==='phone';
+const phoneSteps=new Set(['auth','profile','desktop','allow','deskcheck','switch','choose','new','compose']);
+const demo=phonePreview || tour || previewId==='topup' || previewId==='split';
 const key='kaiwu-workshop-codex-v3'+(demo?'-preview-'+previewId:'');
 const previous=el('previous'), trailKey=key+'-route';
 const byId=id=>steps.find(s=>s.id===id);
@@ -441,6 +477,7 @@ let saved, persistent=true;
 try { saved=localStorage.getItem(key) } catch { persistent=false }
 let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':'start'):byId(saved)||steps[0];
 if(tour&&!walkthrough)current=byId(previewId==='plans'?'packs':'openImport');
+if(phonePreview)current=byId('choose');
 const purchaseFlow=['packs','kind','cycle','once','terms','buyNetwork','activate'];
 let opened='', dock=false, busy=false, blocked=false;
 const refs={};
@@ -531,6 +568,8 @@ function progress(){
 function render(){
   const s=current, gate=isGate(), config=gates[s.site], opt=option(), last=['ready','done'].includes(s.id);
   guide.dataset.step=s.id;
+  if(el('phoneDialog').open)el('phoneDialog').close();
+  el('phoneHelp').hidden=!computer||gate||!phoneSteps.has(s.id);
   el('walkBadge').hidden=!walkthrough;
   el('policy').hidden=(tour&&!walkthrough) || !computer || !((firstVisit() && !panel) || ['plan','terms','subscription'].includes(s.id) && !gate);
   el('tryAgain').hidden=tour||gate||!recoverySites.has(s.site);
@@ -839,6 +878,21 @@ if(panel && opener){
   }catch{}
 }
 pendingPanel=computer && !panel && isGate() && current.site!=='buddy';
+// Phone verification is optional and must not advance the main guide.
+function showPhoneHelp(){
+  const dialog=el('phoneDialog');
+  if(dialog.open)return;
+  const link=el('phoneLink');
+  link.hidden=tour;
+  el('phoneDemo').hidden=!tour;
+  el('phoneOfficial').hidden=tour;
+  if(!tour)link.href=shopBase+'/product/codex-sms';
+  paint(el('phoneShot'),['shop-home','清风无限 · Codex 接码',[659,702,205,51],[557,597,412],'down'],false);
+  dialog.showModal();
+  dialog.scrollTop=0;
+}
+el('phoneHelp').addEventListener('click',e=>{e.preventDefault();showPhoneHelp()});
+el('phoneBack').addEventListener('click',()=>el('phoneDialog').close());
 if(computer)remember('replace');
 guide.open=true;
 render();
@@ -851,6 +905,7 @@ if(panel){
   try{history.replaceState(history.state,'',url.href)}catch{}
 }
 document.activeElement?.blur();
+if(phonePreview&&computer)showPhoneHelp();
 
 </script>
 </body></html>
