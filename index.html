@@ -254,6 +254,32 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 .smsSignup b{color:#164fad}
 .smsSignup p+p{margin-top:8px}
 .smsSignup p:first-child{margin:0}
+
+.smsJump{display:block;color:#1853ba;font-weight:600;font-size:14px;padding:9px 0;text-underline-offset:3px}
+#jumpBalance{text-align:center;padding-bottom:0}
+#smsBalance,#smsNumber{scroll-margin-top:5px;outline-offset:-1px}
+.balanceGuide h3{margin:12px 0 3px;color:#164caa;font-size:15px}
+.balanceGuide h3:first-child{margin-top:2px}
+.balanceExample{margin:9px 0 11px;padding:12px;background:#0a131b;color:#f7f9fe;border-radius:12px;font-size:13px}
+.balanceHeader{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.balanceHeader span{color:#d9e2eb}
+.balanceHeader b{border-radius:6px;background:#195ce5;padding:3px 13px;position:relative}
+.balanceHeader b:before,.customPlan:before{content:'';position:absolute;right:calc(100% + 4px);top:50%;width:25px;height:13px;transform:translateY(-50%);background:#ff5163;clip-path:polygon(0 37%,65% 37%,65% 0,100% 50%,65% 100%,65% 63%,0 63%)}
+.balancePlans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:12px}
+.balancePlans>div{padding:8px;border:1px solid #39444f;border-radius:8px}
+.balancePlans em{display:block;font-style:normal;font-weight:600;color:#7acaff}
+.balancePlans .customPlan{border:2px solid #ff5163;padding:7px;position:relative}
+.customPlan:before{right:calc(100% + 3px);top:70%;width:21px}
+.balanceGuide .balanceExampleText{font-size:14px;color:#264a7a;border-left:3px solid #6294e8;background:#f1f6ff;border-radius:0 9px 9px 0;padding:9px 11px;margin-top:8px}
+#smsPaymentHelp{margin:10px 0 4px;padding:9px 10px;background:#eff5ff;border-radius:10px}
+#smsPaymentHelp summary{color:#174eab;font-weight:600}
+#smsPaymentHelp p{margin-top:8px}
+@container(max-width:355px){
+  .balanceExample{padding:9px;font-size:12px}
+  .balancePlans>div{padding:7px 5px}
+  .balancePlans .customPlan{padding:6px 4px}
+  .balanceHeader b:before,.customPlan:before{width:16px}
+}
 </style>
 
 
@@ -342,6 +368,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
         <a id="phoneLink" target="_blank" rel="noopener noreferrer">打开 One SMS ↗</a>
       </div>
       <p id="phoneDemo" hidden>演练时只看步骤，不打开外部网站。</p>
+      <a class="smsJump" id="jumpBalance" href="#smsBalance">直达第 3 步 · One SMS 余额充值 ↓</a>
       <p class="phoneRisk">优先用自己能长期收短信的手机号。One SMS 是第三方服务，临时号码可能被拒绝，也可能影响找回账号。OpenAI 不支持网络电话（VoIP）号码。</p>
       <ol class="phoneSteps" id="smsSteps" aria-label="手机接码操作步骤">
         <li>
@@ -358,9 +385,38 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
           <strong>在 One SMS 选短信服务</strong>
           <p>登录后进入控制台，在验证码短信服务列表里找 ChatGPT。核对国家或地区、可用数量和单次费用，确认符合验证页的要求。</p>
         </li>
-        <li>
+        <li id="smsBalance" tabindex="-1">
+          <strong>One SMS 余额充值</strong>
+          <p>把账户余额和刚才的单次费用对比。余额够用就跳到第 4 步。这里充值只用于短信服务，和 ChatGPT 会员分开。</p>
+          <a class="smsJump" id="skipBalance" href="#smsNumber">余额够用，跳到第 4 步 ↓</a>
+          <div class="balanceGuide">
+            <h3>打开充值中心</h3>
+            <p>登录 One SMS 后，点控制台右上角的「充值」。看到「充值中心」后再选金额。</p>
+            <div class="balanceExample" aria-label="One SMS 充值中心示意图">
+              <div class="balanceHeader"><span>充值中心 · 示意图</span><b>充值</b></div>
+              <div class="balancePlans">
+                <div>入门体验包<em>$5.00</em></div>
+                <div>高频畅用包<em>$10.00</em></div>
+                <div>尊享会员包<em>$25.00</em></div>
+                <div class="customPlan">灵活定制包<em>自填金额</em></div>
+              </div>
+            </div>
+            <h3>按需要选金额</h3>
+            <p>想自己填金额，找到「灵活定制包」，在 $ 后面的框里输入数字。页面标注最低 $1，单位是美元。也可选固定套餐，以当时页面为准。</p>
+            <p class="balanceExampleText">例如，只差 0.30 美元、最低充值为 1 美元时，想补足余额就填 <b>1</b>。不用选 5 美元套餐。</p>
+            <h3>核对金额，再付款</h3>
+            <p>看到「请先选择套餐」时，先选套餐或填好自定金额。核对充值账号、到账金额、实付金额和币种，再选择可用的「支付宝」或「微信支付」，按付款页提示操作。</p>
+            <h3>回控制台确认到账</h3>
+            <p>付款后，点左侧「充值记录」，按时间和金额找到刚才的订单。等订单确认后，刷新控制台，看到余额已增加并够用，再继续第 4 步。</p>
+            <details id="smsPaymentHelp">
+              <summary>已扣款，余额还没变</summary>
+              <p>先核对登录账号和充值记录，不要重复付款。订单仍在处理就等状态更新。若已扣款却查不到订单，或订单已确认仍未到账，在控制台提交客服工单，附付款时间、金额及订单号。不要发送密码或验证码。</p>
+            </details>
+          </div>
+        </li>
+        <li id="smsNumber" tabindex="-1">
           <strong>获取号码，保留任务页面</strong>
-          <p>确认费用后获取号码。若余额不足，在控制台查看充值选项和金额，按需充值，等余额更新后再继续。复制拿到的号码，保留任务页面。</p>
+          <p>回到刚才选择的短信服务，重新核对价格和可用数量，再获取号码。复制拿到的号码，保留任务页面。</p>
         </li>
         <li>
           <strong>回到原验证页，点「发送验证码」</strong>
@@ -806,7 +862,12 @@ function movePage(direction){
 }
 previous.addEventListener('click',()=>movePage(-1));
 nextButton.addEventListener('click',()=>movePage(1));
-indexMenu.addEventListener('change',()=>jumpTo(byId(indexMenu.value)));
+indexMenu.addEventListener('change',()=>{
+  if(indexMenu.value==='smsBalance'){
+    if(current.id!=='phone')jumpTo(byId('phone'));
+    scrollPhoneTo('smsBalance');
+  }else jumpTo(byId(indexMenu.value));
+});
 function buildMenu(){
   indexMenu.replaceChildren();
   for(const phase of tracks){
@@ -814,6 +875,7 @@ function buildMenu(){
     group.label=phase;
     for(const step of steps.filter(item=>item.phase===phase && item.id!=='ready')){
       group.append(new Option(step.title,step.id));
+      if(step.id==='phone')group.append(new Option('One SMS 余额充值','smsBalance'));
     }
     indexMenu.append(group);
   }
@@ -1280,13 +1342,32 @@ function renderPhoneContent(inline){
   el('phoneDemo').hidden=!tour;
   el('phoneSources').hidden=tour;
   el('smsTrouble').open=false;
+  el('smsPaymentHelp').open=false;
   if(tour)link.removeAttribute('href');
   else link.href='https://1-sms.com/register/296a629e5e71f012d8759742bd736f7f';
 }
+// The recharge guide is a subsection, so learners can skip it without a new main step.
+function scrollPhoneTo(id){
+  const target=el(id);
+  if(!el('phoneDialog').open)indexMenu.value=id==='smsBalance'?'smsBalance':'phone';
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'start'});
+}
+for(const id of ['jumpBalance','skipBalance']){
+  el(id).addEventListener('click',event=>{
+    event.preventDefault();
+    scrollPhoneTo(id==='jumpBalance'?'smsBalance':'smsNumber');
+  });
+}
+el('smsPaymentHelp').addEventListener('toggle',event=>{
+  const details=event.currentTarget;
+  if(details.open && details.isConnected)details.scrollIntoView({block:'nearest'});
+});
 function showPhoneHelp(){
   const dialog=el('phoneDialog');
   if(dialog.open||current.id==='phone')return;
   el('smsTrouble').open=false;
+  el('smsPaymentHelp').open=false;
   dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -1345,6 +1426,9 @@ if(panel){
   try{history.replaceState(history.state,'',url.href)}catch{}
 }
 document.activeElement?.blur();
+if(computer && current.id==='phone' && new URL(location.href).searchParams.get('part')==='balance'){
+  scrollPhoneTo('smsBalance');
+}
 
 </script>
 </body></html>
