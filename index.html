@@ -230,6 +230,15 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   #directory,#counter{font-size:12px}
   #directory{padding:4px 6px}
 }
+
+#guide[data-step="phone"] h1{margin-top:0}
+#stepBody #phoneContent{padding-bottom:3px}
+#stepBody #phoneOfficial{margin-top:8px}
+@media(max-height:710px){
+  #stepBody .phoneSteps{margin-block:9px;padding-block:10px}
+  #stepBody .phoneSteps li+li{margin-top:4px}
+  #stepBody .phoneActions{margin-top:10px}
+}
 </style>
 
 
@@ -312,18 +321,20 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   <section>
     <h1 id="phoneTitle">用 One SMS 接收验证码</h1>
     <p id="phoneIntro">仅在 ChatGPT 或 Codex 提示验证手机号时使用。保留原来的验证页面。</p>
-    <ol class="phoneSteps">
-      <li>点下方「打开 One SMS」，在新页面注册或登录。</li>
-      <li>在 One SMS 查看收到的短信，回到原验证页面填写验证码。</li>
-      <li>验证通过后，点「返回原步骤」继续。</li>
-    </ol>
-    <p class="phoneRisk">One SMS 是第三方服务，号码可能不受支持。优先使用自己能长期接收短信的手机号，验证码只填在发起验证的官方页面。</p>
-    <div class="phoneActions">
-      <button id="phoneBack" type="button" autofocus>返回原步骤</button>
-      <a id="phoneLink" target="_blank" rel="noopener noreferrer">打开 One SMS ↗</a>
+    <div id="phoneContent">
+      <ol class="phoneSteps">
+        <li>点下方「打开 One SMS」，在新页面注册或登录。</li>
+        <li>在 One SMS 查看收到的短信，回到原验证页面填写验证码。</li>
+        <li id="phoneReturn">验证通过后，点「返回原步骤」继续。</li>
+      </ol>
+      <p class="phoneRisk">One SMS 是第三方服务，号码可能不受支持。优先使用自己能长期接收短信的手机号，验证码只填在发起验证的官方页面。</p>
+      <div class="phoneActions">
+        <button id="phoneBack" type="button" autofocus>返回原步骤</button>
+        <a id="phoneLink" target="_blank" rel="noopener noreferrer">打开 One SMS ↗</a>
+      </div>
+      <p id="phoneDemo" hidden>图解演练不会打开外部网站。</p>
+      <a id="phoneOfficial" href="https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like" target="_blank" rel="noopener noreferrer">OpenAI 手机验证说明</a>
     </div>
-    <p id="phoneDemo" hidden>图解演练不会打开外部网站。</p>
-    <a id="phoneOfficial" href="https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like" target="_blank" rel="noopener noreferrer">OpenAI 手机验证说明</a>
   </section>
 </dialog>
 <dialog id="viewer" aria-labelledby="caption">
@@ -427,6 +438,7 @@ group(app,fromMenu);
 step('desktop','打开并登录 ChatGPT','从'+fromMenu+'打开 ChatGPT，点「继续登录」。用上课账号完成验证，浏览器询问时点「打开」返回应用。','ChatGPT','已登录桌面应用',accountHelp+' 请选新版 ChatGPT，避免打开 Classic。');
 group(code,'ChatGPT 桌面端');
 step('choose','切换到 Codex','点桌面应用左上角的「ChatGPT」，选择「Codex」。已经显示 Codex 就直接下一步。','ChatGPT → Codex','我看到了 Codex','展开左侧栏，确认打开的是桌面应用。仍找不到 Codex，请更新应用并核对账号和工作区权限。');
+step('phone','手机接码 · One SMS','没有出现手机号验证提示，直接点「下一步」。需要验证时，保留原来的验证页面。','短信验证码','下一步');
 group(code,'Codex');
 step('compose','试试能否输入任务','点左侧「新对话」（New chat），再点任务输入框。能看到光标闪烁就可以了，无需发送。','描述你的任务','可以输入任务','若提示选择项目，可选课堂文件夹。出现登录、权限或额度提示，请先核对上课账号和工作区。');
 step('ready','课前准备已完成','你已确认可以在 Codex 新对话里输入。上课时请带上这台电脑和充电器。','✓　Codex 已就绪','');
@@ -633,10 +645,10 @@ try { saved=localStorage.getItem(key) } catch { persistent=false }
 let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':'start'):byId(resumeId(saved))||steps[0];
 if(tour&&!walkthrough)current=byId(previewId==='plans'?'plan':'polDownload');
 if(previewId==='client' && new URL(location.href).searchParams.get('step')==='polOpen')current=byId('polOpen');
-if(phonePreview)current=byId('choose');
+if(phonePreview)current=byId('phone');
 if(membershipPreview)current=byId('subscription');
 const tourStart=new URL(location.href).searchParams.get('from');
-if(walkthrough && ['subscription','orders','target'].includes(tourStart))current=byId(tourStart);
+if(walkthrough && ['subscription','orders','target','phone'].includes(tourStart))current=byId(tourStart);
 const purchaseFlow=['kind','buyNetwork','once','activate'];
 let opened='', dock=false, busy=false, blocked=false, reviewing=false;
 const refs={};
@@ -803,6 +815,8 @@ function render(){
   for(const radio of el('osPicker').querySelectorAll('input'))radio.checked=radio.value===selectedOS;
   for(const id of ['rail','status','save'])el(id).hidden=!computer;
   if(el('phoneDialog').open)el('phoneDialog').close();
+  const inlinePhone=computer && s.id==='phone';
+  renderPhoneContent(inlinePhone);
   el('phoneHelp').hidden=!computer||gate||!phoneSteps.has(s.id);
   guide.dataset.preview=String(demo);
   el('guideName').textContent=showPicker&&demo?(walkthrough?'演练':'预览'):walkthrough?'课前指引 · 演练模式':demo?'课前指引 · 预览':panel?'工作坊 · 左侧指引':'AI 工作坊课前指引';
@@ -897,8 +911,8 @@ function render(){
     polDownload:'已安装或找不到下载入口',plan:'已有套餐，跳过购买',
     kind:'查看一次性套餐',check:'已有账号或登录帮助',download:'已安装或下载帮助'
   })[s.id]||el('question').textContent;
-  el('help').hidden=last;
-  const opening=!panel && (!trail.length || demo && history.state?.back!==true && ['subscription','polDownload','plan','choose','shop'].includes(s.id));
+  el('help').hidden=last||inlinePhone;
+  const opening=!panel && (!trail.length || demo && history.state?.back!==true && ['subscription','polDownload','plan','choose','phone','shop'].includes(s.id));
   el('save').textContent=!persistent&&!demo?'当前浏览器无法保存进度，请保持本页打开':
     !opening?'':walkthrough?'演练不会注册、付款或更改网络':tour?'仅看图解，不会触发实际操作':demo?'单独预览，不改变正式进度':'进度保存在这台电脑上';
   if(tour && s.id==='ready'){
@@ -942,7 +956,7 @@ function label(){
   const external=current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
   button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
-  if(computer && (current.id==='target'||(mac && current.id==='polOpen')||current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
+  if(computer && (current.id==='phone'||current.id==='target'||(mac && current.id==='polOpen')||current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
   const showMap=computer&&!jump&&!isGate()&&current.id==='polDownload';
   el('clientMap').hidden=!showMap;
   if(showMap){
@@ -1199,16 +1213,23 @@ if(panel && opener){
   }catch{}
 }
 pendingPanel=computer && !panel && isGate();
-// Phone verification is optional and must not advance the main guide.
-function showPhoneHelp(){
-  const dialog=el('phoneDialog');
-  if(dialog.open)return;
+// The standalone step and the optional sign-in help share a single SMS link.
+function renderPhoneContent(inline){
+  const content=el('phoneContent');
+  if(inline)el('copy').after(content);
+  else if(!el('phoneDialog').contains(content))el('phoneIntro').after(content);
+  el('phoneBack').hidden=inline;
+  el('phoneReturn').textContent=inline?'验证通过后，回到这里点「下一步」。':'验证通过后，点「返回原步骤」继续。';
   const link=el('phoneLink');
   link.hidden=tour;
   el('phoneDemo').hidden=!tour;
   el('phoneOfficial').hidden=tour;
   if(tour)link.removeAttribute('href');
   else link.href='https://1-sms.com/register/296a629e5e71f012d8759742bd736f7f';
+}
+function showPhoneHelp(){
+  const dialog=el('phoneDialog');
+  if(dialog.open||current.id==='phone')return;
   dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -1264,7 +1285,6 @@ if(panel){
   try{history.replaceState(history.state,'',url.href)}catch{}
 }
 document.activeElement?.blur();
-if(phonePreview&&computer)showPhoneHelp();
 
 </script>
 </body></html>
