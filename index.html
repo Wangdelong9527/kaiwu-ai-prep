@@ -1352,6 +1352,18 @@ function scrollPhoneTo(id){
   if(!el('phoneDialog').open)indexMenu.value=id==='smsBalance'?'smsBalance':'phone';
   target.focus({preventScroll:true});
   target.scrollIntoView({block:'start'});
+  // The first layout can rewrap the text above the anchor after fonts settle.
+  const pane=el('phoneDialog').open?el('phoneDialog'):el('stepBody');
+  const initial=pane.scrollTop;
+  const align=()=>{
+    if(document.activeElement!==target || Math.abs(pane.scrollTop-initial)>2)return;
+    const offset=target.getBoundingClientRect().top-pane.getBoundingClientRect().top;
+    if(offset<0 || offset>12)pane.scrollTop+=offset-6;
+  };
+  if(window.requestAnimationFrame){
+    requestAnimationFrame(()=>requestAnimationFrame(align));
+    document.fonts?.ready.then(()=>requestAnimationFrame(align));
+  }
 }
 for(const id of ['jumpBalance','skipBalance']){
   el(id).addEventListener('click',event=>{
