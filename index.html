@@ -142,16 +142,18 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #phoneDialog::backdrop{background:#0b1b36ad}
 #phoneDialog section{margin-block:12px}
 #phoneDialog h1{margin-top:0}
-#phoneShot{margin:14px 0;border-radius:11px;border:1px solid #dbe5f3;aspect-ratio:400/208}
-.phoneRisk,.phoneNote,#phoneDemo{font-size:14px;line-height:1.55}
+.phoneSteps{margin:14px 0;padding:13px 14px 13px 34px;border-radius:12px;background:#f0f5ff;font-size:15px}
+.phoneSteps li+li{margin-top:8px}
+.phoneSteps li::marker{color:#195ce5;font-weight:700}
+.phoneRisk,#phoneDemo{font-size:14px;line-height:1.55}
 .phoneRisk{padding:10px 12px;border-radius:10px;background:#fff4e4;color:#764718}
-.phoneNote,#phoneDemo{margin-top:10px}
+#phoneDemo{margin-top:10px}
 .phoneActions{display:flex;gap:9px;margin-top:15px}
 .phoneActions>*{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:11px;text-align:center;font-size:15px;font-weight:600;padding:8px;margin:0}
 #phoneBack{flex:1;background:#eef4ff;color:#184eae;box-shadow:none}
 #phoneLink{flex:1.65;background:var(--blue);color:white;text-decoration:none}
 #phoneOfficial{display:block;text-align:center;margin-top:12px;color:#455b7d;font-size:13px}
-@media(max-height:740px){#phoneShot{max-width:310px;margin:10px auto}}
+@container(max-width:350px){.phoneActions>*{font-size:14px;padding-inline:4px}}
 
 .zoomIcon{pointer-events:none;position:absolute;bottom:7px;right:7px;width:24px;height:24px;padding:4px;stroke:white;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;background:#0f2138a6;border-radius:7px;opacity:0}
 #enlarge:hover .zoomIcon,#enlarge:focus-visible .zoomIcon{opacity:1}
@@ -252,7 +254,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
       <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
       <a id="resumeOrder" href="#orders" hidden>已付款，直接查订单 ›</a>
       <a id="existingMember" href="#memberCheck" hidden>已有会员，核对当前套餐 ›</a>
-    <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>查看手机验证与接码说明 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
+    <a id="phoneHelp" href="#phoneHelp" aria-haspopup="dialog" hidden>用 One SMS 接收短信验证码 <span aria-hidden="true">›</span></a><p id="answer"></p><label id="tryAgain" hidden><input type="checkbox" id="retrySite"><span id="retryText">重新打开网页，保留当前步骤</span></label>
     <div id="orderRecovery" hidden>
       <div class="shot" id="findEntry"></div>
       <div class="shot" id="findEmail"></div>
@@ -283,14 +285,17 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 <button id="returnGuide">没有看到小窗口，在本页继续</button></div>
 <dialog id="phoneDialog" aria-labelledby="phoneTitle" aria-describedby="phoneIntro">
   <section>
-    <h1 id="phoneTitle">按页面提示验证手机号</h1>
-    <p id="phoneIntro">优先用本人能持续控制、受支持的手机号。</p>
-    <div id="phoneShot" class="shot" aria-hidden="true"></div>
-    <p class="phoneRisk">清风无限提供单次接码，失败不退换。临时号码可能无法通过验证，也可能影响账号找回。</p>
-    <p class="phoneNote">不要把密码或登录验证码发给别人。验证通过后，回到桌面应用继续。</p>
+    <h1 id="phoneTitle">用 One SMS 接收验证码</h1>
+    <p id="phoneIntro">仅在 ChatGPT 或 Codex 提示验证手机号时使用。保留原来的验证页面。</p>
+    <ol class="phoneSteps">
+      <li>点下方「打开 One SMS」，在新页面注册或登录。</li>
+      <li>在 One SMS 查看收到的短信，回到原验证页面填写验证码。</li>
+      <li>验证通过后，点「返回原步骤」继续。</li>
+    </ol>
+    <p class="phoneRisk">One SMS 是第三方服务，号码可能不受支持。优先使用自己能长期接收短信的手机号，验证码只填在发起验证的官方页面。</p>
     <div class="phoneActions">
       <button id="phoneBack" type="button" autofocus>返回原步骤</button>
-      <a id="phoneLink" target="_blank" rel="noopener noreferrer">查看清风无限说明 ↗</a>
+      <a id="phoneLink" target="_blank" rel="noopener noreferrer">打开 One SMS ↗</a>
     </div>
     <p id="phoneDemo" hidden>图解演练不会打开外部网站。</p>
     <a id="phoneOfficial" href="https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like" target="_blank" rel="noopener noreferrer">OpenAI 手机验证说明</a>
@@ -831,7 +836,7 @@ function render(){
   }
 
   if(gate && !resumeForm() && panel)el('tip').textContent=el('tip').textContent.replace('回到这里继续','回左侧继续');
-  if(!el('phoneHelp').hidden && s.id==='choose')el('question').textContent='手机号验证与登录帮助';
+  if(!el('phoneHelp').hidden)el('question').textContent='手机号验证与登录帮助';
   if(resumeForm())el('question').textContent=s.site==='shop'?'继续原订单':'继续原注册页';
   else if(s.id==='subscription')el('question').textContent='已付款或已有会员';
   else if(s.id==='shop')el('question').textContent='查找已付款的订单';
@@ -1146,8 +1151,8 @@ function showPhoneHelp(){
   link.hidden=tour;
   el('phoneDemo').hidden=!tour;
   el('phoneOfficial').hidden=tour;
-  if(!tour)link.href=shopBase+'/product/codex-sms';
-  paint(el('phoneShot'),['shop-home','清风无限 · Codex 接码',[659,702,205,51],[557,597,412],'down'],false);
+  if(tour)link.removeAttribute('href');
+  else link.href='https://1-sms.com/register/296a629e5e71f012d8759742bd736f7f';
   dialog.showModal();
   dialog.scrollTop=0;
 }
