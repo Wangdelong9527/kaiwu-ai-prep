@@ -209,6 +209,27 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #help #option{margin-top:10px;padding:10px 12px;border:1px solid #d7e3f8;border-radius:10px;color:#2056b5}
 #help #option input{flex:none}
 #help #option:has(input:checked){background:#eef5ff}
+
+/* The page controls stay in place even when a step has an external action. */
+#status{gap:6px}
+#counter{margin-left:auto;font-size:13px}
+#directory{position:relative;display:inline-flex;gap:4px;align-items:center;margin:0;padding:4px 8px;color:#1853ba;background:#eff5ff;border-radius:8px;font-size:13px;white-space:nowrap}
+#directory select{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;font-size:16px}
+#directory:focus-within{outline:2px solid #6497ee;outline-offset:2px}
+#directory:hover{background:#e2ecff}
+#rail a{display:block;flex:1;min-width:0;padding-block:8px;margin-block:-8px;cursor:pointer;border-radius:6px}
+#rail i{display:block}
+#rail a:hover i{background:#90b6ff}
+#guide #primary{min-height:46px;margin:12px 0 3px;padding:8px 12px;font-size:16px}
+#guide #next.secondary{background:#eef4ff;color:#1853ba;border:1px solid #ccddfa;box-shadow:none}
+#guide #next.secondary:hover{background:#dfeaff}
+#guide #stepNav{grid-template-columns:1fr 1fr}
+#guide #stepNav:has(button[hidden]){grid-template-columns:1fr}
+@container(max-width:370px){
+  #phase{font-size:13px}
+  #directory,#counter{font-size:12px}
+  #directory{padding:4px 6px}
+}
 </style>
 
 
@@ -227,7 +248,10 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 <section>
   <div id="pickIntro" hidden>请选择上课电脑的系统</div>
   <div id="rail"></div>
-  <div id="status"><strong id="phase"></strong><span id="counter"></span></div>
+  <div id="status"><strong id="phase"></strong><span id="counter"></span>
+    <label id="directory">步骤目录 <span aria-hidden="true">⌄</span>
+      <select id="stepIndex" aria-label="跳转到任意步骤"></select>
+    </label></div>
   <div id="stepBody" role="region" aria-label="当前步骤说明" tabindex="0">
     <figure id="picture" hidden>
       <a id="enlarge" aria-haspopup="dialog">
@@ -249,6 +273,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
       <p>他人拿到有效 Session 可能进入你的账号。请勿把它交给第三方，可向服务商询问无需提供登录凭据的兑换方式。</p>
     </aside>
     <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
+    <button id="primary" hidden type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
     <p id="notice" role="status"></p>
     <details id="help"><summary id="question">操作帮助</summary>
       <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
@@ -274,7 +299,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   </div>
   <nav id="stepNav" aria-label="步骤导航">
     <button id="previous" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>上一步</button>
-    <button id="primary" type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    <button id="next" type="button"><span id="nextLabel">下一步</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
   </nav>
 </section>
 <footer id="save"></footer>
@@ -583,7 +608,8 @@ const phoneSteps=new Set(['id','accountok','desktop','choose','compose']);
 const membershipPreview=previewId==='membership';
 const demo=membershipPreview || phonePreview || tour || previewId==='topup' || previewId==='split';
 const key='kaiwu-workshop-codex-v3'+(demo?'-preview-'+previewId:'');
-const previous=el('previous'), trailKey=key+'-route';
+const previous=el('previous'), nextButton=el('next'), indexMenu=el('stepIndex'), trailKey=key+'-route';
+let memberConfirmed=false;
 // Older bookmarks and in-progress sessions continue on the official client.
 const oldClientIds=new Set(['getclient','clientfile','clientopen','clientinstall','runclient','openImport','limits','generate','device','copy','paste','import','select','route','proxy']);
 // Old in-progress sessions resume at the matching merged instruction.
@@ -648,16 +674,16 @@ function validTrail(ids,step){
 // Build the ordinary route without treating a purchase or verification as completed.
 function defaultTrail(step){
   const ids=steps.slice(0,steps.indexOf(step)).map(item=>item.id);
-  if(ids.includes('activate'))ids.splice(ids.indexOf('kind'),purchaseFlow.length);
-  else if(ids.includes('buyNetwork') && step.id==='once')ids.splice(ids.indexOf('buyNetwork'),1);
+  if(ids.includes('buyNetwork') && step.id==='once')ids.splice(ids.indexOf('buyNetwork'),1);
   else if(ids.includes('once'))ids.splice(ids.indexOf('once'),1);
-  if(ids.includes('arrival'))ids.splice(ids.indexOf('shop'),ids.indexOf('arrival')-ids.indexOf('shop')+1);
   return ids;
 }
 function loadTrail(){
   try{
     const savedRoute=JSON.parse(localStorage.getItem(trailKey));
     if(resumeId(savedRoute?.at)===current.id && Array.isArray(savedRoute.ids)){
+      memberConfirmed=savedRoute.memberConfirmed===true ||
+        (savedRoute.memberConfirmed===undefined && savedRoute.ids.includes('arrival') && [app,code].includes(current.phase));
       const mapped=savedRoute.ids.map(resumeId);
       const earlier=[...new Set(mapped)]
         .filter(id=>byId(id) && steps.indexOf(byId(id))<steps.indexOf(current))
@@ -670,42 +696,68 @@ function loadTrail(){
 function remember(method){
   try {
     localStorage.setItem(key,current.id);
-    localStorage.setItem(trailKey,JSON.stringify({at:current.id,ids:trail}));
+    localStorage.setItem(trailKey,JSON.stringify({at:current.id,ids:trail,memberConfirmed}));
   }catch {persistent=false}
   try {history[method+'State']({guide:current.id,trail,back:method==='push'},'')} catch {}
 }
-function revisit(step,ids){
+// Browsing never opens a website or changes the membership confirmation.
+function revisit(step,ids,method='replace'){
   current=step;trail=ids;blocked=false;pendingPanel=false;
-  // Re-reading a previous instruction must not launch an external tab.
-  reviewing=step.id!=='start' && !!step.site && !refs[step.site];
-  const ref=refs[step.site];
-  if(ref && !ref.closed)opened=step.site;
-  else if(ref?.closed)opened='';
-  remember('replace');render();
+  reviewing=true;
+  if(step.site && refs[step.site] && !refs[step.site].closed)opened=step.site;
+  else if(step.site)opened='';
+  remember(method);render();
 }
-let pendingBack=null;
-function returnToStep(){
-  if(!pendingBack)return;
-  const {step,ids,timer}=pendingBack;
-  clearTimeout(timer);pendingBack=null;
-  revisit(step,ids);
+function jumpTo(step){
+  if(!computer || !step || step.id==='ready')return;
+  const ids=defaultTrail(step);
+  if((current.id==='once'||trail.includes('once')) && ids.includes('activate')){
+    ids[ids.indexOf('buyNetwork')]='once';
+  }
+  revisit(step,ids,'push');
 }
-previous.addEventListener('click',event=>{
-  if(!computer || previous.hidden || pendingBack || event.detail>1)return;
-  if(!trail.length){
-    // The first registration instruction can return to the opening choice.
-    if(current.id==='start' && !tour && opened==='register'){
-      opened='';reviewing=false;render();
+function adjacent(){
+  const skips={polOpen:clientTour?'polConnect':null,buyNetwork:'activate'};
+  return byId(skips[current.id]) || steps[steps.indexOf(current)+1];
+}
+function firstInstruction(){return current.id==='start' && isGate()}
+function movePage(direction){
+  if(!computer || el('workspace').hidden)return;
+  if(direction<0){
+    if(trail.length)revisit(byId(trail.at(-1)),trail.slice(0,-1),'push');
+    else if(!tour && current.id==='start' && !isGate()){
+      opened='';reviewing=false;pendingPanel=!panel;blocked=false;render();
     }
     return;
   }
-  const step=byId(trail.at(-1));
-  pendingBack={step,ids:trail.slice(0,-1)};
-  if(history.state?.back && history.state.guide===current.id && history.length>1){
-    // Keep native back/forward working. Some embedded browsers ignore back().
-    pendingBack.timer=setTimeout(returnToStep,250);
-    try{history.back()}catch{returnToStep()}
-  }else returnToStep();
+  if(nextButton.hidden)return;
+  if(isGate()){revisit(current,[...trail],'push');return}
+  const step=adjacent();
+  if(!step)return;
+  if(current.id==='submit' && refs.register && !refs.register.closed && !refs.account)refs.account=refs.register;
+  revisit(step,[...trail,current.id],'push');
+}
+previous.addEventListener('click',()=>movePage(-1));
+nextButton.addEventListener('click',()=>movePage(1));
+indexMenu.addEventListener('change',()=>jumpTo(byId(indexMenu.value)));
+function buildMenu(){
+  indexMenu.replaceChildren();
+  for(const phase of tracks){
+    const group=document.createElement('optgroup');
+    group.label=phase;
+    for(const step of steps.filter(item=>item.phase===phase && item.id!=='ready')){
+      group.append(new Option(step.title,step.id));
+    }
+    indexMenu.append(group);
+  }
+}
+document.addEventListener('keydown',event=>{
+  if(!['ArrowLeft','ArrowRight'].includes(event.key)||event.defaultPrevented||
+    event.altKey||event.metaKey||event.ctrlKey||event.shiftKey||event.repeat||
+    event.target.closest('input,select,textarea,[contenteditable],dialog[open]:not(#guide)')||
+    document.querySelector('dialog[open]:not(#guide)')||!computer||el('workspace').hidden)return;
+  event.preventDefault();
+  movePage(event.key==='ArrowLeft'?-1:1);
 });
 function progress(){
   const single=current.id==='once'||trail.includes('once');
@@ -719,25 +771,24 @@ function progress(){
   const bars=tracks;
   el('phase').textContent=last?'已完成':current.phase;
   el('counter').textContent=current.phase===topup?(current.id==='arrival'?'确认会员':current.id==='subscription'?'课前必选':'代充指引'):last?'✓':('第 '+(n+1)+' / '+seq.length+' 步');
+  indexMenu.value=current.id;
   const rail=el('rail');
   rail.replaceChildren();
   for(const phase of bars){
     const b=document.createElement('i');
     const fill=last||bars.indexOf(phase)<bars.indexOf(current.phase)?1:phase===current.phase?(n+1)/seq.length:0;
     b.style.setProperty('--pct',fill*100+'%');
-    rail.append(b);
+    const link=document.createElement('a');
+    const target=steps.find(item=>item.phase===phase);
+    link.title=phase;
+    link.href='#step-'+target.id;
+    link.setAttribute('aria-label','跳到'+phase);
+    if(current.phase===phase)link.setAttribute('aria-current','step');
+    link.addEventListener('click',event=>{event.preventDefault();jumpTo(target)});
+    link.append(b);rail.append(link);
   }
 }
-// Old saved progress could jump straight from a free account to installation.
-function requireMembership(){
-  if(demo || !computer || ![app,code].includes(current.phase) || trail.includes('arrival'))return;
-  current=byId('subscription');
-  trail=trail.filter(id=>steps.indexOf(byId(id))<steps.indexOf(current));
-  pendingPanel=false;
-  remember('replace');
-}
 function render(){
-  requireMembership();
   if(!trail.length && current.id!=='start')trail=defaultTrail(current);
   const s=current, gate=isGate(), config=gates[s.site], opt=option(), last=s.id==='ready';
   guide.dataset.step=s.id;
@@ -775,8 +826,8 @@ function render(){
   el('sessionNote').hidden=!computer || s.id!=='target';
   el('orderRecovery').hidden=!computer || s.id!=='orders' || gate;
   el('memberCheck').hidden=!computer || s.id!=='arrival' || gate || tour;
-  el('memberActive').checked=false;
-  button.disabled=!el('memberCheck').hidden;
+  el('memberActive').checked=memberConfirmed;
+  button.disabled=false;
   guide.classList.toggle('ready',last);
   el('notice').textContent='';
   el('help').open=false;
@@ -850,17 +901,23 @@ function render(){
   const opening=!panel && (!trail.length || demo && history.state?.back!==true && ['subscription','polDownload','plan','choose','shop'].includes(s.id));
   el('save').textContent=!persistent&&!demo?'当前浏览器无法保存进度，请保持本页打开':
     !opening?'':walkthrough?'演练不会注册、付款或更改网络':tour?'仅看图解，不会触发实际操作':demo?'单独预览，不改变正式进度':'进度保存在这台电脑上';
-  if(walkthrough && s.id==='ready'){
+  if(tour && s.id==='ready'){
     el('title').textContent='演练结束';
     el('tip').textContent='这里只演示了操作顺序。实际使用时，请在电脑上的 Codex 中确认新对话输入框可用。';
     el('phase').textContent='演练';
   }
-  const canReturnToStart=current.id==='start' && !tour && opened==='register';
+  if(last && !tour && !memberConfirmed){
+    el('title').textContent='还需确认会员状态';
+    el('tip').textContent='你已浏览到最后一步。请在 ChatGPT 设置中核对上课账号的付费套餐，再确认 Codex 可以输入。';
+    el('phase').textContent='最后核对';el('counter').textContent='待确认';
+  }
+  const canReturnToStart=current.id==='start' && !tour && !isGate();
   previous.hidden=!trail.length && !canReturnToStart;
   previous.disabled=previous.hidden;
   previous.title=trail.length?'返回「'+byId(trail.at(-1)).title+'」':'返回开始选项';
   el('stepNav').hidden=!computer;
-  button.hidden=!s.confirm || (tour && s.id===(walkthrough?'ready':previewId==='plans'?'activate':'polConnect'));
+  nextButton.hidden=last;
+  el('nextLabel').textContent=gate?(firstInstruction()?'查看第一步':'查看本步'):s.id==='compose'&&!tour&&memberConfirmed?'确认可以输入':'下一步';
   if(!gate && s.site && dock && s.site!=='orders'){
     el('answer').textContent += mac?' 若网页被挡住，请从浏览器「窗口」菜单切回它。':' 若网页被挡住，按 Alt + Tab 切回操作窗口。';
   }
@@ -879,9 +936,6 @@ function render(){
 const launchNext=new Map([['polConnect','打开 ChatGPT'],['pay','已付款，查订单'],['orders','已复制，去兑换'],['target','已提交，查会员']]);
 function label(){
   const opt=option(), jump=already.checked && opt;
-  const ordinary=!jump && !isGate() && !pendingPanel && !!current.confirm &&
-    !['ready','subscription'].includes(current.id) &&
-    !el('retrySite').checked;
   // Show the eligibility note at entry and before a purchase, not at every branch.
   el('policy').hidden=!computer || tour || !((firstVisit()&&!panel) ||
     (['buyNetwork','once'].includes(current.id)&&!isGate()) || current.id==='subscription');
@@ -898,7 +952,7 @@ function label(){
     }
   }
   if(walkthrough&&current.id==='ready')el('sample').textContent='已看完全部步骤';
-  el('action').textContent=ordinary?'下一步':jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
+  el('action').textContent=jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
   if(tour){
     el('action').textContent=current.id==='subscription'?'查看代充步骤':jump?'查看所选步骤':'下一步';
     button.classList.remove('launch');
@@ -920,17 +974,25 @@ function label(){
   if(resumeForm() && current.site==='shop' && !jump && !pendingPanel)el('action').textContent='重新打开商品页';
   if(el('retrySite').checked)el('action').textContent='重新打开'+retryName[current.site];
 
-  if(ordinary && !tour){
-    const checkpoints={shop:'已选好套餐',package:'已看到下单邮箱',shopmail:'已核对金额',redeem:'已验证兑换码',buyNetwork:'已核对，继续',once:'已核对，继续',activate:'已有可用流量',pay:'已确认支付成功',arrival:'确认并继续',compose:'确认可以输入'};
-    el('action').textContent=checkpoints[current.id]||'下一步';
-    button.setAttribute('aria-label',el('action').textContent+'，'+current.confirm);
-    if(launchNext.has(current.id)){
-      el('action').textContent=launchNext.get(current.id);
-      button.setAttribute('aria-label',el('action').textContent);
-      button.classList.add('launch');
-    }
-  }else button.removeAttribute('aria-label');
+  if(!tour && !jump && !isGate() && !pendingPanel && !el('retrySite').checked && launchNext.has(current.id)){
+    el('action').textContent=launchNext.get(current.id);
+    button.classList.add('launch');
+  }
+  const needSite=reviewing && !tour && current.site && opened!==current.site;
+  const checkMember=current.id==='ready'&&!memberConfirmed&&!tour;
+  if(needSite && !jump && !el('retrySite').checked){
+    el('action').textContent=(!panel?'开启分屏并查看': '打开')+sites[current.site][0];
+    button.classList.add('launch');
+  }
+  if(checkMember){
+    el('sample').textContent='核对会员';el('where').textContent='ChatGPT';
+    el('action').textContent='去确认会员';button.classList.remove('launch');
+    guide.classList.remove('ready');
+  }
   if(el('retrySite').checked && current.site==='shop' && current.id!=='shop')el('action').textContent='返回订单选项';
+  button.hidden=!computer || !(jump || isGate() || pendingPanel || checkMember || needSite ||
+    el('retrySite').checked || (!tour && (current.id==='subscription'||launchNext.has(current.id))));
+  nextButton.classList.toggle('secondary',!button.hidden);
 
 }
 function go(next){
@@ -951,7 +1013,7 @@ const panel=handoff.has('left')||new URL(location.href).searchParams.get('panel'
 const wideScreen=()=>computer;
 let companion=null, pendingPanel=false, watchPanel, autoFallback;
 const notifyParent=()=>{try{
-  if(panel && opener && !opener.closed)opener.postMessage({type:'guide-ready',step:current.id,trail,os:selectedOS},location.origin);
+  if(panel && opener && !opener.closed)opener.postMessage({type:'guide-ready',step:current.id,trail,os:selectedOS,memberConfirmed},location.origin);
 }catch{}};
 window.addEventListener('message',event=>{
   if(!companion || event.source!==companion || event.origin!==location.origin || event.data?.type!=='guide-ready')return;
@@ -961,6 +1023,7 @@ window.addEventListener('message',event=>{
   clearTimeout(autoFallback);
   el('progressTitle').textContent='分屏指引已打开';
   el('progressTip').textContent='请在指引窗口继续。如果浏览器用了标签页，请切换到「左侧指引」。';
+  memberConfirmed=event.data.memberConfirmed===true;
   current=step;trail=validTrail(event.data.trail,step)?event.data.trail:loadTrail();remember('replace');
 });
 function geometry(){
@@ -1039,7 +1102,7 @@ function launch(target){
   else {blocked=false;render()}
 }
 button.addEventListener('click',event=>{
-  if(pendingBack||busy||event.detail>1||!computer||button.hidden||button.disabled)return;
+  if(busy||event.detail>1||!computer||button.hidden||button.disabled)return;
   busy=true;
   setTimeout(()=>{busy=false},420);
   if(el('retrySite').checked && !el('tryAgain').hidden){
@@ -1049,6 +1112,7 @@ button.addEventListener('click',event=>{
     }
     launch(current);return;
   }
+  if(current.id==='ready'){jumpTo(byId('arrival'));return}
   if(current.id==='subscription'){
     if(tour)go(byId('shop'));else launch(byId('shop'));
     return;
@@ -1062,6 +1126,8 @@ button.addEventListener('click',event=>{
     const target=byId(opt[1]);
     if(!tour && ['check','polaris','shop','redeem'].includes(target.id))launch(target);
     else go(target);
+  } else if(reviewing && current.site && opened!==current.site && !tour){
+    if(!panel){pendingPanel=true;beginSplit()}else launch(current);
   } else if(resumeForm() && current.site==='shop'){
     // The merchant cannot restore an unfinished checkout from the product URL.
     const index=trail.indexOf('shop');
@@ -1069,31 +1135,27 @@ button.addEventListener('click',event=>{
     reviewing=false;opened='';render();launch(current);
   } else if(isGate())launch(current);
   else {
-    // The registration page normally redirects to the account after signup.
-    if(current.id==='submit' && refs.register && !refs.register.closed){
-      refs.account=refs.register;
-      opened='account';
-    }
-    const jump={polOpen:clientTour?'polConnect':null,buyNetwork:'activate'};
-    const next=byId(jump[current.id])||steps[steps.indexOf(current)+1];
+    const next=adjacent();
     if(!tour && launchNext.has(current.id))launch(next);
     else go(next);
   }
 });
-for(const control of [button,previous])control.addEventListener('keydown',e=>{if(e.repeat && [' ','Enter'].includes(e.key))e.preventDefault()});
-already.addEventListener('change',()=>{el('retrySite').checked=false;label()});
-el('retrySite').addEventListener('change',()=>{already.checked=false;label()});
+for(const control of [button,previous,nextButton])control.addEventListener('keydown',e=>{if(e.repeat && [' ','Enter'].includes(e.key))e.preventDefault()});
+already.addEventListener('change',()=>{el('retrySite').checked=false;label();if(already.checked)button.scrollIntoView({block:'nearest'})});
+el('retrySite').addEventListener('change',()=>{already.checked=false;label();if(el('retrySite').checked)button.scrollIntoView({block:'nearest'})});
 el('memberActive').addEventListener('change',()=>{
-  if(current.id==='arrival'&&!el('memberCheck').hidden)button.disabled=!el('memberActive').checked;
+  if(current.id==='arrival'&&!el('memberCheck').hidden){
+    memberConfirmed=el('memberActive').checked;remember('replace');notifyParent();
+  }
 });
 el('resumeOrder').addEventListener('click',event=>{
   event.preventDefault();
-  if(el('resumeOrder').hidden||!computer||busy||pendingBack)return;
+  if(el('resumeOrder').hidden||!computer||busy)return;
   if(tour)go(byId('orders'));else launch(byId('orders'));
 });
 el('existingMember').addEventListener('click',event=>{
   event.preventDefault();
-  if(current.id!=='subscription'||!computer||busy||pendingBack)return;
+  if(current.id!=='subscription'||!computer||busy)return;
   if(!tour && opened!=='chat')launch(byId('arrival'));
   else go(byId('arrival'));
 });
@@ -1104,12 +1166,6 @@ el('help').addEventListener('toggle',()=>{
 });
 guide.addEventListener('cancel',e=>e.preventDefault());
 window.addEventListener('popstate',e=>{
-  if(pendingBack){
-    const back=e.state?.back && e.state?.guide===pendingBack.step.id;
-    returnToStep();
-    if(back)history.replaceState({...history.state,back:true},'');
-    return;
-  }
   const step=byId(resumeId(e.state?.guide));
   if(step){
     const back=e.state.back;
@@ -1119,7 +1175,7 @@ window.addEventListener('popstate',e=>{
 });
 // A closed tab should never leave the user stranded with a confirm button.
 window.addEventListener('focus',()=>{
-  if(tour || !current.site || isGate() || !['register','account','shop','orders','redeem'].includes(current.site))return;
+  if(tour || reviewing || !current.site || isGate() || !['register','account','shop','orders','redeem'].includes(current.site))return;
   try {
     if(refs[current.site]?.closed && current.id!=='submit'){
       if(current.site==='shop' && current.id==='pay'){
@@ -1181,19 +1237,19 @@ function saveOS(){
 function changePlatform(value,redraw=true){
   if(!validOS(value)||value===selectedOS||(isMobile&&!tour))return;
   const oldId=current.id,wasComputer=computer;
-  const checked=already.checked,confirmed=el('memberActive').checked;
+  const checked=already.checked;
   selectedOS=value; mac=value==='mac';windowsPC=!mac;computer=true;
   steps.splice(0,steps.length,...buildSteps(mac));
-  examples=buildExamples(mac);
+  examples=buildExamples(mac);buildMenu();
   current=byId(oldId);
   saveOS();
   if(!redraw)return;
   if(!wasComputer){pendingPanel=!panel&&isGate();remember('replace')}
   render();
   if(checked&&option()){el('help').open=true;already.checked=true;label()}
-  if(confirmed&&!el('memberCheck').hidden){el('memberActive').checked=true;button.disabled=false}
 }
 el('osPicker').addEventListener('change',event=>changePlatform(event.target.value));
+buildMenu();
 if(computer&&validOS(requestedOS))saveOS();
 if(computer)remember('replace');
 guide.classList.toggle('panel',panel);
