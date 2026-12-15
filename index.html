@@ -142,17 +142,27 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #phoneDialog::backdrop{background:#0b1b36ad}
 #phoneDialog section{margin-block:12px}
 #phoneDialog h1{margin-top:0}
-.phoneSteps{margin:14px 0;padding:13px 14px 13px 34px;border-radius:12px;background:#f0f5ff;font-size:15px}
-.phoneSteps li+li{margin-top:8px}
-.phoneSteps li::marker{color:#195ce5;font-weight:700}
+#phoneContent{font-size:15px;line-height:1.55}
+.phoneSteps{list-style:none;counter-reset:sms-step;margin:16px 0;padding:0}
+.phoneSteps li{position:relative;padding-left:35px;counter-increment:sms-step}
+.phoneSteps li+li{margin-top:16px}
+.phoneSteps li::before{content:counter(sms-step);position:absolute;top:0;left:0;width:25px;height:25px;display:grid;place-items:center;border-radius:50%;color:#1656c7;background:#e9f1ff;font-size:14px;font-weight:700}
+.phoneSteps strong{display:block;font-size:16px;line-height:1.55}
+.phoneSteps p{margin-top:3px;color:#425875}
 .phoneRisk,#phoneDemo{font-size:14px;line-height:1.55}
-.phoneRisk{padding:10px 12px;border-radius:10px;background:#fff4e4;color:#764718}
+.phoneRisk{margin-top:12px;padding:10px 12px;background:#fff4e4;color:#764718;border-radius:10px}
+#smsTrouble{background:#f1f6ff;padding:11px 12px;border-radius:12px}
+#smsTrouble summary{color:#174eab;font-weight:600}
+#smsTrouble ul{margin:10px 0 0;padding-left:18px}
+#smsTrouble li+li{margin-top:8px}
+#phoneSources{display:flex;justify-content:center;flex-wrap:wrap;gap:7px 16px;margin-top:14px}
+#phoneSources a{font-size:13px;color:#365a90;text-underline-offset:3px}
 #phoneDemo{margin-top:10px}
 .phoneActions{display:flex;gap:9px;margin-top:15px}
 .phoneActions>*{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:11px;text-align:center;font-size:15px;font-weight:600;padding:8px;margin:0}
 #phoneBack{flex:1;background:#eef4ff;color:#184eae;box-shadow:none}
 #phoneLink{flex:1.65;background:var(--blue);color:white;text-decoration:none}
-#phoneOfficial{display:block;text-align:center;margin-top:12px;color:#455b7d;font-size:13px}
+
 @container(max-width:350px){.phoneActions>*{font-size:14px;padding-inline:4px}}
 
 .zoomIcon{pointer-events:none;position:absolute;bottom:7px;right:7px;width:24px;height:24px;padding:4px;stroke:white;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none;background:#0f2138a6;border-radius:7px;opacity:0}
@@ -233,12 +243,17 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 
 #guide[data-step="phone"] h1{margin-top:0}
 #stepBody #phoneContent{padding-bottom:3px}
-#stepBody #phoneOfficial{margin-top:8px}
+
 @media(max-height:710px){
-  #stepBody .phoneSteps{margin-block:9px;padding-block:10px}
-  #stepBody .phoneSteps li+li{margin-top:4px}
+  #stepBody .phoneSteps{margin-block:12px}
+  #stepBody .phoneSteps li+li{margin-top:12px}
   #stepBody .phoneActions{margin-top:10px}
 }
+
+.smsSignup{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f1f6ff}
+.smsSignup b{color:#164fad}
+.smsSignup p+p{margin-top:8px}
+.smsSignup p:first-child{margin:0}
 </style>
 
 
@@ -322,18 +337,58 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     <h1 id="phoneTitle">用 One SMS 接收验证码</h1>
     <p id="phoneIntro">仅在 ChatGPT 或 Codex 提示验证手机号时使用。保留原来的验证页面。</p>
     <div id="phoneContent">
-      <ol class="phoneSteps">
-        <li>点下方「打开 One SMS」，在新页面注册或登录。</li>
-        <li>在 One SMS 查看收到的短信，回到原验证页面填写验证码。</li>
-        <li id="phoneReturn">验证通过后，点「返回原步骤」继续。</li>
-      </ol>
-      <p class="phoneRisk">One SMS 是第三方服务，号码可能不受支持。优先使用自己能长期接收短信的手机号，验证码只填在发起验证的官方页面。</p>
       <div class="phoneActions">
         <button id="phoneBack" type="button" autofocus>返回原步骤</button>
         <a id="phoneLink" target="_blank" rel="noopener noreferrer">打开 One SMS ↗</a>
       </div>
-      <p id="phoneDemo" hidden>图解演练不会打开外部网站。</p>
-      <a id="phoneOfficial" href="https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like" target="_blank" rel="noopener noreferrer">OpenAI 手机验证说明</a>
+      <p id="phoneDemo" hidden>演练时只看步骤，不打开外部网站。</p>
+      <p class="phoneRisk">优先用自己能长期收短信的手机号。One SMS 是第三方服务，临时号码可能被拒绝，也可能影响找回账号。OpenAI 不支持网络电话（VoIP）号码。</p>
+      <ol class="phoneSteps" id="smsSteps" aria-label="手机接码操作步骤">
+        <li>
+          <strong>注册或登录 One SMS</strong>
+          <p>点上方「打开 One SMS」。已有账号点「登录」，首次使用在「注册 One SMS」窗口依次填写。</p>
+          <div class="smsSignup">
+            <p><b>用户名和邮箱</b>　自己起一个用户名，填能立即收邮件的邮箱。</p>
+            <p><b>图片验证码</b>　照着右侧图片填写，看不清可点图片刷新。</p>
+            <p><b>邮箱验证码</b>　点「获取验证码」，去刚才的邮箱查收邮件，回来填 6 位数字。这里先看邮箱，后面才收短信。</p>
+            <p><b>登录密码</b>　为 One SMS 设置一个独立密码，再输入一次。保留自动填好的邀请码，点「注册账号」。</p>
+          </div>
+        </li>
+        <li>
+          <strong>在 One SMS 选短信服务</strong>
+          <p>登录后进入控制台，在验证码短信服务列表里找 ChatGPT。核对国家或地区、可用数量和单次费用，确认符合验证页的要求。</p>
+        </li>
+        <li>
+          <strong>获取号码，保留任务页面</strong>
+          <p>确认费用后获取号码。若余额不足，在控制台查看充值选项和金额，按需充值，等余额更新后再继续。复制拿到的号码，保留任务页面。</p>
+        </li>
+        <li>
+          <strong>回到原验证页，点「发送验证码」</strong>
+          <p>在 ChatGPT 或 Codex 的验证页核对国家或地区，把号码填进手机号框。左侧已有区号时不要重复填写。核对后点「发送验证码」（Send code）。</p>
+        </li>
+        <li>
+          <strong>回 One SMS 查收短信</strong>
+          <p>打开刚才那条任务的详情，核对号码和发送方。短信到达后，复制本次短信里的验证码，别复制手机号或任务编号。</p>
+        </li>
+        <li>
+          <strong>回到原验证页填码</strong>
+          <p>只在刚才发起验证的官方页面填写验证码，按提示提交。<span id="phoneReturn">验证通过后，点「返回原步骤」继续。</span></p>
+        </li>
+      </ol>
+      <details id="smsTrouble">
+        <summary>收不到短信或验证失败时</summary>
+        <ul>
+          <li><strong>注册邮件没到</strong>　检查邮箱拼写和垃圾邮件，确认已填图片验证码并点了「获取验证码」。</li>
+          <li><strong>一直在等待</strong>　核对手机号和区号，确认原页面已发送短信。在当前任务等候，不要连续点发送。</li>
+          <li><strong>验证码过期</strong>　等原页面允许重发后再申请一次，只用最新收到的验证码。</li>
+          <li><strong>号码不受支持</strong>　改用本人可长期使用、符合官方要求的手机号，避免反复付费。</li>
+          <li><strong>任务超时或扣费异常</strong>　记录任务编号、时间和状态，联系 One SMS 支持。不要发送验证码或密码。</li>
+        </ul>
+      </details>
+      <div id="phoneSources">
+        <a id="smsGuide" href="https://1-sms.com/guides.html" target="_blank" rel="noopener noreferrer">One SMS 使用说明 ↗</a>
+        <a id="phoneOfficial" href="https://help.openai.com/en/articles/8983040-what-does-phone-verification-look-like" target="_blank" rel="noopener noreferrer">OpenAI 验证图解 ↗</a>
+      </div>
     </div>
   </section>
 </dialog>
@@ -1223,13 +1278,15 @@ function renderPhoneContent(inline){
   const link=el('phoneLink');
   link.hidden=tour;
   el('phoneDemo').hidden=!tour;
-  el('phoneOfficial').hidden=tour;
+  el('phoneSources').hidden=tour;
+  el('smsTrouble').open=false;
   if(tour)link.removeAttribute('href');
   else link.href='https://1-sms.com/register/296a629e5e71f012d8759742bd736f7f';
 }
 function showPhoneHelp(){
   const dialog=el('phoneDialog');
   if(dialog.open||current.id==='phone')return;
+  el('smsTrouble').open=false;
   dialog.showModal();
   dialog.scrollTop=0;
 }
@@ -1241,6 +1298,9 @@ el('help').addEventListener('toggle',()=>{
     }
     el('help').scrollIntoView({block:el('orderRecovery').hidden?'nearest':'start'});
   }
+});
+el('smsTrouble').addEventListener('toggle',()=>{
+  if(el('smsTrouble').open)el('smsTrouble').scrollIntoView({block:'nearest'});
 });
 el('phoneHelp').addEventListener('click',e=>{e.preventDefault();showPhoneHelp()});
 el('phoneBack').addEventListener('click',()=>el('phoneDialog').close());
