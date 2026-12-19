@@ -233,7 +233,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #guide #primary{min-height:46px;margin:12px 0 3px;padding:8px 12px;font-size:16px}
 #guide #next.secondary{background:#eef4ff;color:#1853ba;border:1px solid #ccddfa;box-shadow:none}
 #guide #next.secondary:hover{background:#dfeaff}
-#guide #stepNav{grid-template-columns:1fr 1fr}
+#guide #stepNav{grid-template-columns:minmax(96px,34%) minmax(0,1fr)}
 #guide #stepNav:has(button[hidden]),#guide #stepNav.single{grid-template-columns:1fr}
 @container(max-width:370px){
   #phase{font-size:13px}
@@ -911,7 +911,7 @@ function movePage(direction){
   revisit(step,[...trail,current.id],'push');
 }
 previous.addEventListener('click',()=>movePage(-1));
-nextButton.addEventListener('click',()=>movePage(1));
+nextButton.addEventListener('click',event=>runPrimaryOrNext(event));
 indexMenu.addEventListener('change',()=>{
   if(indexMenu.value==='smsBalance'){
     if(current.id!=='phone')jumpTo(byId('phone'));
@@ -1099,9 +1099,9 @@ function render(){
   previous.disabled=previous.hidden;
   previous.title=trail.length?'返回「'+byId(trail[trail.length-1]).title+'」':'返回开始选项';
   el('stepNav').hidden=!computer;
-  nextButton.hidden=last;
+  const checkMemberNow=last && !tour && !memberConfirmed;
+  nextButton.hidden=last && !checkMemberNow;
   el('stepNav').classList.toggle('single',previous.hidden||nextButton.hidden);
-  el('nextLabel').textContent=isDirect(s)?(s.id==='doubaoWork'?'已登录，下一步':s.id==='doubaoIme'?'去配 Codex，下一步':'已装好，下一步'):gate?(firstInstruction()?'跳过分屏，看步骤':'查看本步'):s.id==='compose'&&!tour&&memberConfirmed?'确认可以输入':'下一步';
   if(!gate && s.site && dock && s.site!=='orders'){
     el('answer').textContent += mac?' 若网页被挡住，请从浏览器「窗口」菜单切回它。':' 若网页被挡住，按 Alt + Tab 切回操作窗口。';
   }
@@ -1129,9 +1129,10 @@ function renderQuickLinks(){
     links.push(['已有 ChatGPT 付费会员？直接去核对 ›',()=>{if(opened!=='chat')launch(byId('arrival'));else go(byId('arrival'))}]);
     links.push(['已付款？直接查订单取卡密 ›',()=>launch(byId('orders'))]);
   }else if(current.id==='doubaoIme'){
-    links.push(['装完以上 3 个，基础准备就已完成！鸿蒙电脑做到这里即可，Win/Mac 点右下角继续配 Codex',null]);
+    links.push(['已装好豆包输入法？跳过不打开官网，去配 Codex ›',()=>advanceDirectStep()]);
+    links.push(['装完以上 3 个基础准备就已完成，鸿蒙电脑做到这里即可',null]);
   }else if(isDirect(current)){
-    links.push(['电脑已装好？点右下角「下一步」直接跳过',null]);
+    links.push(['电脑已装好？跳过不打开官网，直接下一步 ›',()=>advanceDirectStep()]);
   }
   if(!links.length){box.hidden=true;return}
   for(const [text,fn] of links){
@@ -1155,8 +1156,6 @@ function label(){
   // Show the eligibility note at entry to Codex and before a purchase, not on domestic tools.
   el('policy').hidden=!computer || tour || !((current.id==='start'&&!panel) ||
     (['buyNetwork','once'].includes(current.id)&&!isGate()) || current.id==='subscription');
-  const external=isDirect(current)||current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
-  button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
   if(computer && (current.id==='phone'||current.id==='target'||(mac && current.id==='polOpen')||current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
   const showMap=computer&&!jump&&!isGate()&&current.id==='polDownload';
@@ -1168,16 +1167,7 @@ function label(){
     }
   }
   if(walkthrough&&current.id==='ready')el('sample').textContent='已看完全部步骤';
-  el('action').textContent=isDirect(current)?current.confirm:jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
-  if(tour){
-    el('action').textContent=current.id==='subscription'?'查看代充步骤':jump?'查看所选步骤':'下一步';
-    button.classList.remove('launch');
-  }
-  if(isGate() && !pendingPanel && !jump && current.phase===connect && current.site==='account' && refs.account && !refs.account.closed){
-    el('action').textContent='回到北极星';
-  }
   if(pendingPanel){
-    el('action').textContent='开启左右分屏';
     el('tip').textContent=current.id==='start'?'前 3 项国内工具已完成（鸿蒙电脑或暂不配 Codex 的伙伴做到这里即可）。继续配置 Codex 时，左侧看指引、右侧操作原网站；如北极星打不开可换热点或明天 09:30 到场处理。':'在左侧看指引，在右侧操作原网站。';
     if(current.site==='shop')el('tip').textContent='在右侧打开逍遥世界的 ChatGPT 商品页。图中金额仅供参考。';
     if(resumeForm())el('tip').textContent='已保留这一步。开启分屏后，可继续使用之前的页面。';
@@ -1187,29 +1177,62 @@ function label(){
     if(jump)el('tip').textContent=pendingPanel?'分屏后直接打开 ChatGPT，确认能否看到登录入口。':'直接打开 ChatGPT 检查连接，跳过网络注册和购买。';
     else if(!pendingPanel)el('tip').textContent='前 3 项国内工具已完成（鸿蒙电脑做到这里即可）。点下方按钮打开北极星；如网页打不开可换热点重试，或明天 09:30 到场 1 分钟配齐。';
   }
-  if(resumeForm() && current.site==='shop' && !jump && !pendingPanel)el('action').textContent='重新打开商品页';
-  if(el('retrySite').checked)el('action').textContent='重新打开'+retryName[current.site];
-
-  if(!tour && !jump && !isGate() && !pendingPanel && !el('retrySite').checked && launchNext.has(current.id)){
-    el('action').textContent=launchNext.get(current.id);
-    button.classList.add('launch');
-  }
   const needSite=reviewing && !tour && current.site && !isDirect(current) && opened!==current.site;
   const checkMember=current.id==='ready'&&!memberConfirmed&&!tour;
-  if(needSite && !jump && !el('retrySite').checked){
-    el('action').textContent=(!panel?'开启分屏并查看': '打开')+sites[current.site][0];
-    button.classList.add('launch');
-  }
-  if(checkMember){
+  let nextText='下一步';
+  let opensExternal=false;
+  if(tour){
+    nextText=current.id==='subscription'?'查看代充步骤':jump?'查看所选步骤':'下一步';
+  }else if(el('retrySite').checked && !el('tryAgain').hidden){
+    nextText=current.site==='shop'&&current.id!=='shop'?'返回订单选项':'重新打开'+retryName[current.site];
+    opensExternal=!(current.site==='shop'&&current.id!=='shop');
+  }else if(checkMember){
     el('sample').textContent='核对会员';el('where').textContent='ChatGPT';
-    el('action').textContent='去确认会员';button.classList.remove('launch');
+    nextText='去确认会员';
     guide.classList.remove('ready');
+  }else if(isDirect(current)){
+    nextText=current.confirm;
+    opensExternal=true;
+  }else if(current.id==='subscription'){
+    nextText='打开逍遥世界';
+    opensExternal=true;
+  }else if(jump){
+    nextText=opt[2];
+    opensExternal=['check','polaris','shop','redeem'].includes(opt[1]);
+  }else if(pendingPanel){
+    nextText='开启左右分屏';
+    opensExternal=true;
+  }else if(needSite){
+    nextText=(!panel?'开启分屏并打开':'打开')+sites[current.site][0];
+    opensExternal=true;
+  }else if(isGate()){
+    if(resumeForm() && current.site==='shop')nextText='重新打开商品页';
+    else if(current.phase===connect && current.site==='account' && refs.account && !refs.account.closed)nextText='回到北极星';
+    else nextText=(panel?'在右侧打开':'打开')+sites[current.site][0];
+    opensExternal=true;
+  }else if(launchNext.has(current.id)){
+    nextText=launchNext.get(current.id);
+    opensExternal=true;
+  }else if(current.id==='compose' && memberConfirmed){
+    nextText='确认可以输入';
   }
-  if(el('retrySite').checked && current.site==='shop' && current.id!=='shop')el('action').textContent='返回订单选项';
-  button.hidden=!computer || !(jump || isGate() || pendingPanel || checkMember || needSite ||
-    el('retrySite').checked || (!tour && (isDirect(current)||current.id==='subscription'||launchNext.has(current.id))));
-  nextButton.classList.toggle('secondary',!button.hidden);
+  el('nextLabel').textContent=nextText;
+  nextButton.classList.toggle('launch',opensExternal);
+  nextButton.classList.remove('secondary');
+  button.hidden=true;
 
+}
+function advanceDirectStep(){
+  const next=adjacent();
+  if(!next)return;
+  if(isDirect(current) && !isDirect(next) && !tour){
+    trail=[...trail,current.id];
+    current=next;opened='';reviewing=false;blocked=false;
+    pendingPanel=computer && !panel && isGate();
+    remember('push');render();
+  }else{
+    go(next);
+  }
 }
 function go(next){
   if(!next || next===current)return;
@@ -1317,10 +1340,16 @@ function launch(target){
   if(target!==current)go(target);
   else {blocked=false;render()}
 }
-button.addEventListener('click',event=>{
-  if(busy||event.detail>1||!computer||button.hidden||button.disabled)return;
+function runPrimaryOrNext(event){
+  if(busy||(event&&event.detail>1)||!computer||nextButton.hidden||nextButton.disabled)return;
   busy=true;
   setTimeout(()=>{busy=false},420);
+  if(tour){
+    const opt=option();
+    if(opt && already.checked){go(byId(opt[1]));return}
+    if(current.id==='subscription'){go(byId('shop'));return}
+    movePage(1);return;
+  }
   if(el('retrySite').checked && !el('tryAgain').hidden){
     delete refs[current.site];
     if(current.site==='shop' && current.id!=='shop'){
@@ -1328,16 +1357,15 @@ button.addEventListener('click',event=>{
     }
     launch(current);return;
   }
-  if(isDirect(current) && !tour){
+  if(current.id==='ready'){jumpTo(byId('arrival'));return}
+  if(isDirect(current)){
     const win=window.open(sites[current.site][1],'_blank','noopener,noreferrer');
     if(!win){popupWarning();return}
-    showNotice('已在新标签页打开官网。安装/登录后回到本页，点右下角「下一步」继续。');
+    advanceDirectStep();
     return;
   }
-  if(current.id==='ready'){jumpTo(byId('arrival'));return}
   if(current.id==='subscription'){
-    if(tour)go(byId('shop'));else launch(byId('shop'));
-    return;
+    launch(byId('shop'));return;
   }
   if(pendingPanel){beginSplit();return}
   const opt=option();
@@ -1346,9 +1374,9 @@ button.addEventListener('click',event=>{
       opened=current.site;blocked=false;render();return;
     }
     const target=byId(opt[1]);
-    if(!tour && ['check','polaris','shop','redeem'].includes(target.id))launch(target);
+    if(['check','polaris','shop','redeem'].includes(target.id))launch(target);
     else go(target);
-  } else if(reviewing && current.site && opened!==current.site && !tour){
+  } else if(reviewing && current.site && opened!==current.site){
     if(!panel){pendingPanel=true;beginSplit()}else launch(current);
   } else if(resumeForm() && current.site==='shop'){
     // The merchant cannot restore an unfinished checkout from the product URL.
@@ -1358,13 +1386,14 @@ button.addEventListener('click',event=>{
   } else if(isGate())launch(current);
   else {
     const next=adjacent();
-    if(!tour && launchNext.has(current.id))launch(next);
+    if(!next)return;
+    if(launchNext.has(current.id))launch(next);
     else go(next);
   }
-});
+}
 for(const control of [button,previous,nextButton])control.addEventListener('keydown',e=>{if(e.repeat && [' ','Enter'].includes(e.key))e.preventDefault()});
-already.addEventListener('change',()=>{el('retrySite').checked=false;label();if(already.checked)button.scrollIntoView({block:'nearest'})});
-el('retrySite').addEventListener('change',()=>{already.checked=false;label();if(el('retrySite').checked)button.scrollIntoView({block:'nearest'})});
+already.addEventListener('change',()=>{el('retrySite').checked=false;label()});
+el('retrySite').addEventListener('change',()=>{already.checked=false;label()});
 el('memberActive').addEventListener('change',()=>{
   if(current.id==='arrival'&&!el('memberCheck').hidden){
     memberConfirmed=el('memberActive').checked;remember('replace');notifyParent();
