@@ -101,7 +101,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 }
 #standby{min-height:100dvh;padding:32px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #standby h2{margin:16px 0 6px}
-#standby button{width:auto;padding:10px 22px;background:white;color:#1957c9;font-size:15px;min-height:42px}
+#standby button{width:auto;padding:10px 22px;background:white;color:#1957c9;border:1.5px solid #9ec0f8;font-size:15px;min-height:42px}
 .arranged{display:flex;gap:5px;width:130px;height:77px}
 .arranged i{border:2px solid #577ccf;border-radius:7px;background:white;flex:2}
 .arranged i:first-child{background:#1c61dd;flex:1;border-color:#1c61dd}
@@ -349,9 +349,9 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
       </ul>
     </aside>
     <aside id="sessionNote" hidden>
-      <strong>关于兑换页的「Session」</strong>
-      <p>Session 是登录凭据。用上课账号登录 ChatGPT 官网后，浏览器会自动建立会话。邮箱收到的是兑换卡密。</p>
-      <p>他人拿到有效 Session 可能进入你的账号。请勿把它交给第三方，可向服务商询问无需提供登录凭据的兑换方式。</p>
+      <strong>关于兑换页的「Session」说明</strong>
+      <p>自动直充需要一次性的登录态（Session）定位你的 ChatGPT 账号，按兑换页提示复制即可；邮箱收到的是兑换卡密。</p>
+      <p>会员到账后，可在 ChatGPT 设置中退出其他设备或修改密码保障安全。如不愿使用第三方直充，可改用官方渠道自充，或明天 09:30 到场由助教协助。</p>
     </aside>
     <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
     <button id="primary" hidden type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
@@ -388,8 +388,8 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 </dialog>
 </main>
 <div id="standby" hidden><div class="arranged" aria-hidden="true"><i></i><i></i></div>
-<h2 id="progressTitle">正在打开分屏指引</h2><p id="progressTip" role="status">请稍等。左侧出现蓝色按钮后，点它打开原网站。</p>
-<button id="returnGuide">没有看到小窗口，在本页继续</button></div>
+<h2 id="progressTitle">正在打开分屏指引</h2><p id="progressTip" role="status">如果小窗口没弹出来，4 秒后会自动回到本页，也可以直接点下方按钮在本页继续。</p>
+<button id="returnGuide">没看到小窗口，直接在本页继续</button></div>
 <dialog id="phoneDialog" aria-labelledby="phoneTitle" aria-describedby="phoneIntro">
   <section>
     <h1 id="phoneTitle">用 One SMS 接收验证码</h1>
@@ -537,11 +537,11 @@ const proxyHelp='确认北极星客户端登录的是购买套餐的账号，套
 const openMacHelp='先从「应用程序」双击 Polaris，出现拦截提示后再去设置里查看。仍找不到按钮，请联系助教或电脑管理员，不要关闭系统安全保护。';
 const openWinHelp='如果系统提示安装受限，请联系管理员。若检测到威胁或文件损坏，请停止操作。';
 
-group(domestic,'1/3 · 国内直连，1 分钟搞定','wb');
+group(domestic,'国内直连 · 约 1 分钟','wb');
 step('wb','安装并登录 WorkBuddy',mac?'点下方按钮打开官网，下载 macOS 版安装包，拖进「应用程序」并登录账号。':'点下方按钮打开官网，下载 Windows 版安装包，按提示完成安装并登录账号。','WorkBuddy','打开 WorkBuddy 官网',downloadHelp+' 鸿蒙电脑也可正常安装 WorkBuddy。');
-group(domestic,'2/3 · 国内直连，打开即用','doubaoWork');
-step('doubaoWork','打开并登录「豆包工作」','点下方按钮进入豆包工作官网，用手机号/抖音/豆包账号完成登录（如提供客户端也可顺手下载）。','豆包工作','打开豆包工作官网','先完成登录并收藏网页即可，明天课堂会直接带大家实操搭建业务工作台。');
-group(domestic,'3/3 · 语音输入 + 跨端互传','doubaoIme');
+group(domestic,'国内直连 · 网页登录','doubaoWork');
+step('doubaoWork','打开并登录「豆包工作」','点下方按钮进入豆包工作官网，按页面提示登录账号（如页面提供客户端可顺手下载；若提示需要企业试用权限，先收藏网址，明天现场统一开通）。','豆包工作','打开豆包工作官网','能正常打开官网并完成登录即可，明天课堂会直接带大家实操搭建业务工作台。');
+group(domestic,'国内直连 · 约 1 分钟','doubaoIme');
 step('doubaoIme','安装「豆包输入法」电脑版',mac?'点下方按钮打开官网，选择「macOS 版」下载安装，按提示启用输入法并登录账号。':'点下方按钮打开官网，选择「Windows 版」下载安装，按提示切换输入法并登录账号。','豆包输入法','打开豆包输入法官网','课堂大量实操用语音输入效率翻倍，手机端也可在官网一并下载，实现手机电脑跨端互传。');
 group(network,'北极星','register');
 step('start','填邮箱，点「发送验证码」','在「创建账户」下填能收信的邮箱，点验证码框右边的「发送验证码」。','邮箱 · 发送验证码','验证码已发送','如有须知，读完点「我知道了」。按钮是灰色时，检查邮箱拼写和空格。',['我已有北极星账号','polaris','用已有账号登录']);
@@ -569,20 +569,20 @@ step('check','点「免费注册」创建账号','点 ChatGPT 右上角的「免
 step('id','填邮箱，完成验证','填能收信的邮箱，点「继续」。按官网提示设置密码或填入邮件验证码。','继续','已通过验证','收不到邮件请检查垃圾邮件。验证码只填在官方登录页。用 Google 或 Apple 注册过的同学请按原方式登录。');
 step('accountok','确认上课账号','新用户按提示补全资料。看到对话框后，点头像查看账号，记住邮箱和登录方式，桌面端也用它。','个人账号','上课账号已确认',accountHelp);
 group(topup,'本次工作坊');
-step('subscription','给上课账号开通会员','本次工作坊需要付费会员。在清风无限购买兑换码，付款后用它给刚才登录的 ChatGPT 账号开通会员。','课前必选','打开清风无限','清风无限是第三方服务。请核对套餐适用条件、价格和售后规则。已开通会员的同学可直接核对套餐。');
-group(topup,'清风无限 · 第三方服务','shop');
-step('shop','选「自行兑换」的套餐','给自己的账号开通，认准「自行兑换」。图中以 Plus 为例，别选「成品号」。核对「你的订单」里的套餐和期限。','自行兑换','已选好套餐','选项会随库存变化，金额以结账页为准。');
+step('subscription','给上课账号开通会员','本次工作坊跟练 Codex 需要 ChatGPT 付费会员。在逍遥世界（代充站）购买兑换码，付款后用它给刚才登录的 ChatGPT 账号开通会员。','课前必选','打开逍遥世界','逍遥世界是第三方代充服务。请核对套餐适用条件、价格和售后规则。已开通会员的同学可直接点下方快捷入口核对套餐。');
+group(topup,'逍遥世界 · 第三方代充站','shop');
+step('shop','选「自行兑换」的套餐','给自己的账号开通，认准「自行兑换」（图中以 Plus 为例，别选「成品号」）。核对「你的订单」里的套餐和期限。','自行兑换','已选好套餐','选项会随库存变化，金额以结账页为准。');
 step('package','查看「下单须知」','在「你的订单」里点「立即购买」。核对套餐和交付方式，读完须知后点「继续下单」。','继续下单','已看到下单邮箱','窗口窄时向下滚动找「你的订单」。付款后会收到卡密，还要用它兑换会员。');
 step('shopmail','填接收卡密的邮箱','在「下单邮箱」填能收信的地址，核对数量、手续费和实付金额。付款后用这个邮箱收卡密、找订单。','下单邮箱 · 实付金额','已核对邮箱和金额','图中价格仅作示例。兑换时另外核对上课用的 ChatGPT 账号。');
-step('pay','在清风无限完成付款','在清风无限输入自己页面上的 6 位图形验证码，点「继续付款」。按提示付款，看到支付成功再查卡密。','继续付款','已付款，查订单','示例图遮住了验证码。看不清原图可点「换一张」。已扣款却未到账时先查订单，切勿重复付款。');
-group(topup,'清风无限 · 我的订单','orders');
-step('orders','打开订单，复制卡密','在「全部订单」打开刚买的 ChatGPT 订单，复制卡密。也可以在下单邮箱里搜「清风无限」，从邮件里复制。','我的订单','已拿到卡密','点「邮箱找回订单」，填下单时留的邮箱，完成页面验证后点「发送验证码」。去邮箱收验证码，在原站验证后查看订单。也记得看垃圾邮件。');
-group(topup,'清风无限 · 会员兑换','redeem');
-step('redeem','粘贴卡密，点「验证兑换码」','在「本站兑换码」里粘贴刚才复制的完整卡密，点「验证兑换码」。原订单另有兑换链接时，直接用订单里的链接。','本站兑换码','已验证兑换码','清风无限的兑换框适用于 XYC 开头的卡密。其他卡密请使用原订单或交付邮件里的兑换链接。订单号和邮箱验证码不能用来兑换。');
+step('pay','在逍遥世界完成付款','在逍遥世界输入自己页面上的 6 位图形验证码，点「继续付款」。按提示付款，看到支付成功再查卡密。','继续付款','已付款，查订单','示例图遮住了验证码。看不清原图可点「换一张」。已扣款却未到账时先查订单，切勿重复付款。');
+group(topup,'逍遥世界 · 我的订单','orders');
+step('orders','打开订单，复制卡密','在「全部订单」打开刚买的 ChatGPT 订单，复制卡密。也可以在下单邮箱里搜「逍遥世界」或「兑换码」，从邮件里复制。','我的订单','已拿到卡密','点「邮箱找回订单」，填下单时留的邮箱，完成页面验证后点「发送验证码」。去邮箱收验证码，在原站验证后查看订单。也记得看垃圾邮件。');
+group(topup,'逍遥世界 · 会员兑换','redeem');
+step('redeem','粘贴卡密，点「验证兑换码」','在「本站兑换码」里粘贴刚才复制的完整卡密，点「验证兑换码」。如订单另有指定兑换链接，直接按订单提示打开即可。','本站兑换码','已验证兑换码','请粘贴完整的兑换卡密，不要填订单号或邮箱验证码。如遇提示异常，请先回订单页核对对应的兑换入口。');
 group(topup,'兑换页');
-step('target','核对账号，确认兑换','验证卡密后，在兑换页核对 ChatGPT 邮箱和套餐。确认是上课账号后再提交兑换，保留卡密以便查询。','确认兑换','已提交兑换','若只显示订单状态，可回到订单指定的兑换页查询进度。');
+step('target','核对账号，确认兑换','验证卡密后，按兑换页指引核对 ChatGPT 邮箱和套餐。确认是上课账号后再提交兑换，保留卡密以便查询。','确认兑换','已提交兑换','若只显示订单状态，可回到订单指定的兑换页查询进度。');
 group(topup,'ChatGPT 官网','chat');
-step('arrival','确认会员已生效','刷新 ChatGPT 官网，点头像 →「设置」。确认是上课账号，且显示有效的付费套餐，再勾选下方选项。','课前必选','确认并继续','若仍显示 Free，先检查登录邮箱。XYC 码可在「会员兑换 → 查询进度」查看，其他卡密回原订单查询。不要重复购买。');
+step('arrival','确认会员已生效','刷新 ChatGPT 官网，点头像 →「设置」。确认是上课账号，且显示有效的付费套餐，再勾选下方选项。','课前必选','确认并继续','若仍显示 Free，先检查登录邮箱。可在「会员兑换 → 查询进度」或原订单页查看进度，不要重复购买。');
 group(app,'chatgpt.com','download');
 step('download','下载 ChatGPT 桌面版',mac?'点「Download for macOS」，下载含 Codex 的新版 ChatGPT。':'点「Download for Windows」，下载含 Codex 的新版 ChatGPT。若进入 Microsoft Store，请继续。',mac?'Download for macOS':'Download for Windows','下载已完成',downloadHelp);
 group(app,'下载文件夹');
@@ -811,11 +811,11 @@ const retryName={shop:'商品页',orders:'我的订单',redeem:'会员兑换页'
 const firstVisit=()=>current.id==='start' && isGate();
 
 const gates={
-  shop:['打开 ChatGPT 商品页','在清风无限选「自行兑换」的套餐。已经付款请直接查订单。'],
+  shop:['打开 ChatGPT 商品页','在逍遥世界选「自行兑换」的套餐。已经付款请直接查订单。'],
   orders:['回原站查订单','打开「我的订单」，用下单时的浏览器查找卡密。'],
-  redeem:['打开本站兑换页','打开清风无限的会员兑换页，准备好刚才复制的卡密。原订单另有兑换链接时，用订单里的链接。'],
-  register:['注册魔法上网','看到「创建账户」后，回到这里继续。我们会一步步带你进入 Codex。','我已经能打开 ChatGPT','check','打开 ChatGPT 检查连接'],
-  account:['进入北极星账户','打开登录页，回到这张卡片查看下一步。'],
+  redeem:['打开本站兑换页','打开逍遥世界的会员兑换页，准备好刚才复制的卡密。如订单另有兑换链接，按订单提示打开。'],
+  register:['接下来配置 Codex：先打开北极星','前 3 项国内工具已装好（鸿蒙电脑或暂不配 Codex 的伙伴做到这里即可）。需要跟练 Codex 的同学，先打开北极星注册网络；如打不开可换手机热点重试，或明天 09:30 到场 1 分钟配齐。','我已经能打开 ChatGPT','check','打开 ChatGPT 检查连接'],
+  account:['进入北极星账户','打开登录页，回到这张卡片查看下一步。如转圈打不开可换手机热点重试，或明天 09:30 到场处理。'],
   chat:['检查网络连接','打开 ChatGPT 官网，等页面加载后回到这里。'],
   download:['安装 ChatGPT 桌面版','Codex 在 ChatGPT 桌面应用里。请先打开官方下载页。','电脑上已经装好 ChatGPT','desktop','打开桌面应用'],
 };
@@ -901,6 +901,13 @@ function movePage(direction){
   const step=adjacent();
   if(!step)return;
   if(current.id==='submit' && refs.register && !refs.register.closed && !refs.account)refs.account=refs.register;
+  if(isDirect(current) && !isDirect(step) && !tour){
+    trail=[...trail,current.id];
+    current=step;opened='';reviewing=false;blocked=false;
+    pendingPanel=computer && !panel && isGate();
+    remember('push');render();
+    return;
+  }
   revisit(step,[...trail,current.id],'push');
 }
 previous.addEventListener('click',()=>movePage(-1));
@@ -913,9 +920,10 @@ indexMenu.addEventListener('change',()=>{
 });
 function buildMenu(){
   indexMenu.replaceChildren();
-  for(const phase of tracks){
+  for(let i=0;i<tracks.length;i++){
+    const phase=tracks[i];
     const group=document.createElement('optgroup');
-    group.label=phase;
+    group.label=(i+1)+'. '+phase;
     for(const step of steps.filter(item=>item.phase===phase && item.id!=='ready')){
       group.append(new Option(step.title,step.id));
       if(step.id==='phone')group.append(new Option('One SMS 余额充值','smsBalance'));
@@ -971,7 +979,7 @@ function render(){
   el('osPicker').hidden=!showPicker;
   el('guideName').hidden=showPicker && !demo;
   el('mobileBox').hidden=!isMobile||tour;
-  el('readyChecklist').hidden=!computer||!last||(!tour&&!memberConfirmed);
+  el('readyChecklist').hidden=!computer||!last;
   el('pickIntro').hidden=computer||!canPick;
   for(const radio of el('osPicker').querySelectorAll('input'))radio.checked=radio.value===selectedOS;
   for(const id of ['rail','status','save'])el(id).hidden=!computer;
@@ -1012,7 +1020,7 @@ function render(){
   progress();
   el('where').textContent=gate?new URL(sites[s.site][1]).hostname:s.where;
   el('sample').textContent=s.sample;
-  el('title').textContent=gate?(s.id==='start'?'先打开北极星':config[0]):s.title;
+  el('title').textContent=gate?(s.id==='start'?'接下来：配置 Codex（先打开北极星）':config[0]):s.title;
   el('tip').textContent=gate?config[1]:s.tip;
   if(resumeForm() && s.site==='register'){
     el('title').textContent=s.title;
@@ -1024,7 +1032,7 @@ function render(){
   if(!el('tryAgain').hidden){
     if(['register','account'].includes(s.site)){
       el('question').textContent=({start:'弹窗和验证码帮助',submit:'注册操作帮助',polaris:'登录帮助'})[s.id]||'操作帮助';
-      el('answer').textContent=[s.help,'网页空白时，先确认普通网站能打开。可换手机热点后重试。重新打开可能需要重填表单。'].filter(Boolean).join(' ');
+      el('answer').textContent=[s.help,'网页转圈或空白时，先换手机热点重试；仍打不开无需折腾，明天 09:30 到场助教 1 分钟帮你配齐。'].filter(Boolean).join(' ');
     }
     if(s.site==='chat'||s.site==='download'){
       el('question').textContent=s.site==='download'?'下载帮助':'网页打不开或登录帮助';
@@ -1093,7 +1101,7 @@ function render(){
   el('stepNav').hidden=!computer;
   nextButton.hidden=last;
   el('stepNav').classList.toggle('single',previous.hidden||nextButton.hidden);
-  el('nextLabel').textContent=isDirect(s)?(s.id==='doubaoWork'?'已登录，下一步':'已装好，下一步'):gate?(firstInstruction()?'查看第一步':'查看本步'):s.id==='compose'&&!tour&&memberConfirmed?'确认可以输入':'下一步';
+  el('nextLabel').textContent=isDirect(s)?(s.id==='doubaoWork'?'已登录，下一步':s.id==='doubaoIme'?'去配 Codex，下一步':'已装好，下一步'):gate?(firstInstruction()?'跳过分屏，看步骤':'查看本步'):s.id==='compose'&&!tour&&memberConfirmed?'确认可以输入':'下一步';
   if(!gate && s.site && dock && s.site!=='orders'){
     el('answer').textContent += mac?' 若网页被挡住，请从浏览器「窗口」菜单切回它。':' 若网页被挡住，按 Alt + Tab 切回操作窗口。';
   }
@@ -1115,10 +1123,13 @@ function renderQuickLinks(){
   if(!computer||tour){box.hidden=true;return}
   const links=[];
   if(current.id==='start'){
-    links.push(['已有魔法上网？跳过北极星，直接登录 ChatGPT ›',()=>{const target=byId('check');if(!panel&&!opened){go(target)}else launch(target)}]);
+    links.push(['已有魔法上网？跳过北极星，直接登录 ChatGPT ›',()=>launch(byId('check'))]);
+    links.push(['已有北极星账号？直接去登录 ›',()=>launch(byId('polaris'))]);
   }else if(current.id==='subscription'){
     links.push(['已有 ChatGPT 付费会员？直接去核对 ›',()=>{if(opened!=='chat')launch(byId('arrival'));else go(byId('arrival'))}]);
     links.push(['已付款？直接查订单取卡密 ›',()=>launch(byId('orders'))]);
+  }else if(current.id==='doubaoIme'){
+    links.push(['装完以上 3 个，基础准备就已完成！鸿蒙电脑做到这里即可，Win/Mac 点右下角继续配 Codex',null]);
   }else if(isDirect(current)){
     links.push(['电脑已装好？点右下角「下一步」直接跳过',null]);
   }
@@ -1167,14 +1178,14 @@ function label(){
   }
   if(pendingPanel){
     el('action').textContent='开启左右分屏';
-    el('tip').textContent='在左侧看指引，在右侧操作原网站。';
-    if(current.site==='shop')el('tip').textContent='在右侧打开清风无限的 ChatGPT 商品页。图中金额仅供参考。';
+    el('tip').textContent=current.id==='start'?'前 3 项国内工具已完成（鸿蒙电脑或暂不配 Codex 的伙伴做到这里即可）。继续配置 Codex 时，左侧看指引、右侧操作原网站；如北极星打不开可换热点或明天 09:30 到场处理。':'在左侧看指引，在右侧操作原网站。';
+    if(current.site==='shop')el('tip').textContent='在右侧打开逍遥世界的 ChatGPT 商品页。图中金额仅供参考。';
     if(resumeForm())el('tip').textContent='已保留这一步。开启分屏后，可继续使用之前的页面。';
   }
   if(computer && current.id==='start' && isGate() && !resumeForm()){
-    el('title').textContent=jump?'检查现有网络':'先打开北极星';
+    el('title').textContent=jump?'检查现有网络':'接下来：配置 Codex（先打开北极星）';
     if(jump)el('tip').textContent=pendingPanel?'分屏后直接打开 ChatGPT，确认能否看到登录入口。':'直接打开 ChatGPT 检查连接，跳过网络注册和购买。';
-    else if(!pendingPanel)el('tip').textContent='看到「创建账户」后，回到这张卡片继续。';
+    else if(!pendingPanel)el('tip').textContent='前 3 项国内工具已完成（鸿蒙电脑做到这里即可）。点下方按钮打开北极星；如网页打不开可换热点重试，或明天 09:30 到场 1 分钟配齐。';
   }
   if(resumeForm() && current.site==='shop' && !jump && !pendingPanel)el('action').textContent='重新打开商品页';
   if(el('retrySite').checked)el('action').textContent='重新打开'+retryName[current.site];
@@ -1269,8 +1280,8 @@ function beginSplit(){
   // Do not navigate or close the student's original tab.
   watchPanel=setInterval(()=>{if(companion?.closed)restoreMain()},750);
   autoFallback=setTimeout(()=>{
-    if(companion)restoreMain('左侧指引加载较慢。已回到本页，点蓝色按钮打开原网站。');
-  },10000);
+    if(companion)restoreMain('分屏小窗口响应较慢，已自动回到本页，点蓝色按钮直接打开原网站即可。');
+  },4000);
 }
 function restoreMain(message=''){
   clearInterval(watchPanel);clearTimeout(autoFallback);companion=null;
