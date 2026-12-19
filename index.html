@@ -282,10 +282,10 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 }
 
 #wxHint{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#fff4e2;color:#825213;font-size:13px;line-height:1.5}
-#quickLinks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-#quickLinks a{display:block;text-align:center;font-size:14px;font-weight:550;color:#1853ba;text-decoration:none;padding:9px 12px;border:1px solid #d7e3f8;border-radius:11px;background:#f7faff}
+#quickLinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#quickLinks a{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:550;color:#1853ba;text-decoration:none;padding:8px 8px;border:1px solid #d7e3f8;border-radius:10px;background:#f7faff;line-height:1.25}
 #quickLinks a:hover{background:#edf4ff;border-color:#adc8f6}
-#quickLinks .quickTip{display:block;text-align:center;font-size:13px;color:#556780;margin-top:2px}
+#quickLinks .quickTip{flex:1 0 100%;text-align:center;font-size:12px;color:#556780;margin-top:0}
 #mobileBox{margin-top:14px}
 .mobileList{margin:0 0 14px;padding:12px 14px;background:#f3f7fe;border-radius:12px;font-size:14px;color:#274066;line-height:1.65;list-style:none}
 .mobileList li+li{margin-top:6px}
@@ -355,7 +355,6 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     </aside>
     <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
     <button id="primary" hidden type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-    <div id="quickLinks" hidden></div>
     <p id="notice" role="status"></p>
     <details id="help"><summary id="question">操作帮助</summary>
       <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
@@ -383,6 +382,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     <button id="previous" type="button" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7 7-7-7 7-7"/></svg>上一步</button>
     <button id="next" type="button"><span id="nextLabel">下一步</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
   </nav>
+  <div id="quickLinks" hidden></div>
 </section>
 <footer id="save"></footer>
 </dialog>
@@ -1123,16 +1123,16 @@ function renderQuickLinks(){
   if(!computer||tour){box.hidden=true;return}
   const links=[];
   if(current.id==='start'){
-    links.push(['已有魔法上网？跳过北极星，直接登录 ChatGPT ›',()=>launch(byId('check'))]);
-    links.push(['已有北极星账号？直接去登录 ›',()=>launch(byId('polaris'))]);
+    links.push(['已有网络，登 ChatGPT ›',()=>launch(byId('check'))]);
+    links.push(['已有北极星，去登录 ›',()=>launch(byId('polaris'))]);
   }else if(current.id==='subscription'){
-    links.push(['已有 ChatGPT 付费会员？直接去核对 ›',()=>{if(opened!=='chat')launch(byId('arrival'));else go(byId('arrival'))}]);
-    links.push(['已付款？直接查订单取卡密 ›',()=>launch(byId('orders'))]);
+    links.push(['已有会员，去核对 ›',()=>{if(opened!=='chat')launch(byId('arrival'));else go(byId('arrival'))}]);
+    links.push(['已付款，查订单 ›',()=>launch(byId('orders'))]);
   }else if(current.id==='doubaoIme'){
-    links.push(['已装好豆包输入法？跳过不打开官网，去配 Codex ›',()=>advanceDirectStep()]);
-    links.push(['装完以上 3 个基础准备就已完成，鸿蒙电脑做到这里即可',null]);
+    links.push(['已装好，直接去配 Codex ›',()=>advanceDirectStep()]);
+    links.push(['以上 3 项为国内基础工具，鸿蒙电脑做到这里即可',null]);
   }else if(isDirect(current)){
-    links.push(['电脑已装好？跳过不打开官网，直接下一步 ›',()=>advanceDirectStep()]);
+    links.push([current.id==='doubaoWork'?'已登录，跳过这一步 ›':'已装好，跳过这一步 ›',()=>advanceDirectStep()]);
   }
   if(!links.length){box.hidden=true;return}
   for(const [text,fn] of links){
