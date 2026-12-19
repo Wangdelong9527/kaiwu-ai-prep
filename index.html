@@ -11,7 +11,7 @@
 :root{font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#142440;--blue:#195ce5;--muted:#556780;--paper:radial-gradient(ellipse at 12% 20%,#deeeff,transparent 58%),radial-gradient(ellipse at 95% 91%,#d9e7ff,transparent 55%),#f3f8ff}
 body{margin:0;background:var(--paper);min-height:100vh}
 [hidden],#notice:empty{display:none!important}
-dialog{border:0;background:transparent;padding:0;max-width:none;max-height:100dvh;width:min(516px,100%);color:inherit;overflow:auto;margin:auto;outline:none;container-type:inline-size}
+dialog{border:0;background:transparent;padding:0;max-width:none;max-height:100vh;max-height:100dvh;width:min(516px,100%);color:inherit;overflow:auto;margin:auto;outline:none;container-type:inline-size}
 dialog::backdrop{background:var(--paper)}
 header,footer{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted);font-weight:500;margin:20px 32px 16px}
 header img{width:106px}
@@ -61,10 +61,10 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 }
 @media(max-height:610px){#picture{max-width:310px;margin:auto}header img{width:80px}}
 /* Card geometry depends on the viewport only. Only the instructions scroll. */
-#workspace{display:flex;align-items:center;height:100dvh}
+#workspace{display:flex;align-items:center;height:100vh;height:100dvh}
 #workspace #guide[open]{
   position:relative;inset:auto;display:grid;
-  height:min(744px,100dvh);overflow:clip;
+  height:min(744px,100vh);height:min(744px,100dvh);overflow:hidden;overflow:clip;
   grid-template-rows:76px minmax(0,1fr) 42px;
   grid-template-columns:minmax(0,1fr);
 }
@@ -121,7 +121,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #previous{background:#f0f5ff;color:#2055b4;border:1px solid #cbddfa;box-shadow:none}
 #previous:hover:enabled{background:#e3edff;border-color:#95b9f6}
 #previous:disabled{background:#f6f8fc;color:#8794a9;border-color:#e4eaf4;cursor:default;transform:none}
-#stepNav:has(button[hidden]){grid-template-columns:1fr}
+#stepNav:has(button[hidden]),#stepNav.single{grid-template-columns:1fr}
 @container(max-width:420px){
   #stepNav{gap:8px;grid-template-columns:minmax(94px, 34%) minmax(0,1fr)}
   #stepNav button{padding:8px 6px;gap:4px;font-size:15px}
@@ -234,7 +234,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
 #guide #next.secondary{background:#eef4ff;color:#1853ba;border:1px solid #ccddfa;box-shadow:none}
 #guide #next.secondary:hover{background:#dfeaff}
 #guide #stepNav{grid-template-columns:1fr 1fr}
-#guide #stepNav:has(button[hidden]){grid-template-columns:1fr}
+#guide #stepNav:has(button[hidden]),#guide #stepNav.single{grid-template-columns:1fr}
 @container(max-width:370px){
   #phase{font-size:13px}
   #directory,#counter{font-size:12px}
@@ -280,6 +280,21 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   .balancePlans .customPlan{padding:6px 4px}
   .balanceHeader b:before,.customPlan:before{width:16px}
 }
+
+#wxHint{margin:0 0 10px;padding:9px 12px;border-radius:10px;background:#fff4e2;color:#825213;font-size:13px;line-height:1.5}
+#quickLinks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#quickLinks a{display:block;text-align:center;font-size:14px;font-weight:550;color:#1853ba;text-decoration:none;padding:9px 12px;border:1px solid #d7e3f8;border-radius:11px;background:#f7faff}
+#quickLinks a:hover{background:#edf4ff;border-color:#adc8f6}
+#quickLinks .quickTip{display:block;text-align:center;font-size:13px;color:#556780;margin-top:2px}
+#mobileBox{margin-top:14px}
+.mobileList{margin:0 0 14px;padding:12px 14px;background:#f3f7fe;border-radius:12px;font-size:14px;color:#274066;line-height:1.65;list-style:none}
+.mobileList li+li{margin-top:6px}
+#copyUrlBtn{margin-top:0;min-height:46px;font-size:15px}
+#mobileBox #mobilePreview{text-align:center;margin-top:12px}
+#readyChecklist{margin-top:14px;padding:13px 15px;border-radius:12px;background:#eafaf4;border:1px solid #bcebd9;color:#0e5c4c;font-size:14px;line-height:1.6}
+#readyChecklist strong{display:block;margin-bottom:6px;font-size:15px}
+#readyChecklist ul{margin:0;padding:0;list-style:none}
+#readyChecklist li+li{margin-top:4px}
 </style>
 
 
@@ -296,6 +311,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
   </div>
 </header>
 <section>
+  <p id="wxHint" hidden>检测到微信内置浏览器，建议点右上角用系统浏览器（Chrome / Edge / Safari）打开，体验更流畅。</p>
   <div id="pickIntro" hidden>请选择上课电脑的系统</div>
   <div id="rail"></div>
   <div id="status"><strong id="phase"></strong><span id="counter"></span>
@@ -316,7 +332,22 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     <div id="context"><span id="where"></span><strong id="sample"></strong></div>
     <div id="copy" aria-live="polite" aria-atomic="true"><h1 id="title"></h1><p id="tip"></p></div>
     <p id="policy" hidden>中国大陆不在 <a href="https://help.openai.com/en/articles/7947663-chatgpt-and-openai-api-supported-countries-and-territories" target="_blank" rel="noreferrer noopener">OpenAI 支持地区</a>内，账号可能受限。请先确认再付款。</p>
-    <a id="mobilePreview" href="?preview=walk" hidden>先在手机上预览电脑操作步骤 ›</a>
+    <div id="mobileBox" hidden>
+      <ul class="mobileList">
+        <li><b>1. 国内必备（3 分钟）</b>：WorkBuddy、豆包工作、豆包输入法</li>
+        <li><b>2. Codex 全流程</b>：魔法上网 → ChatGPT 会员 → 桌面端 → Codex</li>
+      </ul>
+      <button id="copyUrlBtn" type="button">复制本页链接，发到电脑打开</button>
+      <a id="mobilePreview" href="?preview=walk">先在手机上预览电脑操作步骤 ›</a>
+    </div>
+    <aside id="readyChecklist" hidden>
+      <strong>明天上课随身核对</strong>
+      <ul>
+        <li>✓ WorkBuddy、豆包工作、豆包输入法、Codex 均已装好登录</li>
+        <li>✓ 带上这台电脑 + 充电器 + 1–2 份真实业务资料（产品/客户/案例）</li>
+        <li>✓ 如某步卡住无需焦虑，明天 <b>09:30</b> 提前到场，助教现场一对一配齐</li>
+      </ul>
+    </aside>
     <aside id="sessionNote" hidden>
       <strong>关于兑换页的「Session」</strong>
       <p>Session 是登录凭据。用上课账号登录 ChatGPT 官网后，浏览器会自动建立会话。邮箱收到的是兑换卡密。</p>
@@ -324,6 +355,7 @@ h1{font-size:23px;margin-top:17px}button{font-size:16px}
     </aside>
     <label id="memberCheck" hidden><input id="memberActive" type="checkbox"><span>我已确认上课账号的付费会员有效</span></label>
     <button id="primary" hidden type="button"><span id="action"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+    <div id="quickLinks" hidden></div>
     <p id="notice" role="status"></p>
     <details id="help"><summary id="question">操作帮助</summary>
       <label id="option" hidden><input type="checkbox" id="already"><span id="choice"></span></label>
@@ -476,6 +508,9 @@ let computer=!!selectedOS && (!isMobile||onTour);
 const safariBrowser=/Safari/i.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|CriOS|FxiOS/i.test(navigator.userAgent);
 const shopBase='https://xiaoyaoshijie.com/r/A37579';
 const sites = {
+  wb:['WorkBuddy 官网','https://www.workbuddy.cn/'],
+  doubaoWork:['豆包工作官网','https://www.doubao.com/work'],
+  doubaoIme:['豆包输入法官网','https://shurufa.doubao.com/pc'],
   shop:['ChatGPT 商品页',shopBase+'/product/chatgpt'],
   orders:['我的订单',shopBase+'/orders'],
   redeem:['会员兑换页',shopBase+'/redeem'],
@@ -484,9 +519,10 @@ const sites = {
   chat:['ChatGPT 官网','https://chatgpt.com/'],
   download:['ChatGPT 下载页','https://chatgpt.com/download/'],
 };
-const network = '注册魔法上网', connect='连接网络', login='登录 ChatGPT', app='安装桌面端', code='进入 Codex';
+const directSites = new Set(['wb','doubaoWork','doubaoIme']);
+const domestic = '国内必备工具', network = '注册魔法上网', connect='连接网络', login='登录 ChatGPT', app='安装桌面端', code='进入 Codex';
 const topup='ChatGPT 会员';
-const tracks = [network,connect,login,topup,app,code];
+const tracks = [domestic,network,connect,login,topup,app,code];
 function buildSteps(mac){
 const steps = [];
 let phase, where, site;
@@ -501,6 +537,12 @@ const proxyHelp='确认北极星客户端登录的是购买套餐的账号，套
 const openMacHelp='先从「应用程序」双击 Polaris，出现拦截提示后再去设置里查看。仍找不到按钮，请联系助教或电脑管理员，不要关闭系统安全保护。';
 const openWinHelp='如果系统提示安装受限，请联系管理员。若检测到威胁或文件损坏，请停止操作。';
 
+group(domestic,'1/3 · 国内直连，1 分钟搞定','wb');
+step('wb','安装并登录 WorkBuddy',mac?'点下方按钮打开官网，下载 macOS 版安装包，拖进「应用程序」并登录账号。':'点下方按钮打开官网，下载 Windows 版安装包，按提示完成安装并登录账号。','WorkBuddy','打开 WorkBuddy 官网',downloadHelp+' 鸿蒙电脑也可正常安装 WorkBuddy。');
+group(domestic,'2/3 · 国内直连，打开即用','doubaoWork');
+step('doubaoWork','打开并登录「豆包工作」','点下方按钮进入豆包工作官网，用手机号/抖音/豆包账号完成登录（如提供客户端也可顺手下载）。','豆包工作','打开豆包工作官网','先完成登录并收藏网页即可，明天课堂会直接带大家实操搭建业务工作台。');
+group(domestic,'3/3 · 语音输入 + 跨端互传','doubaoIme');
+step('doubaoIme','安装「豆包输入法」电脑版',mac?'点下方按钮打开官网，选择「macOS 版」下载安装，按提示启用输入法并登录账号。':'点下方按钮打开官网，选择「Windows 版」下载安装，按提示切换输入法并登录账号。','豆包输入法','打开豆包输入法官网','课堂大量实操用语音输入效率翻倍，手机端也可在官网一并下载，实现手机电脑跨端互传。');
 group(network,'北极星','register');
 step('start','填邮箱，点「发送验证码」','在「创建账户」下填能收信的邮箱，点验证码框右边的「发送验证码」。','邮箱 · 发送验证码','验证码已发送','如有须知，读完点「我知道了」。按钮是灰色时，检查邮箱拼写和空格。',['我已有北极星账号','polaris','用已有账号登录']);
 step('verify','查收并填写验证码','保留注册页，去邮箱找到北极星邮件，把验证码填回北极星。','验证码','验证码已填好','查看垃圾邮件，核对邮箱拼写。仍未收到，等倒计时结束后重新发送。');
@@ -552,7 +594,7 @@ step('choose','切换到 Codex','点桌面应用左上角的「ChatGPT」，选�
 step('phone','手机接码 · One SMS','没有出现手机号验证提示，直接点「下一步」。需要验证时，保留原来的验证页面。','短信验证码','下一步');
 group(code,'Codex');
 step('compose','试试能否输入任务','点左侧「新对话」（New chat），再点任务输入框。能看到光标闪烁就可以了，无需发送。','描述你的任务','可以输入任务','若提示选择项目，可选课堂文件夹。出现登录、权限或额度提示，请先核对上课账号和工作区。');
-step('ready','课前准备已完成','你已确认可以在 Codex 新对话里输入。上课时请带上这台电脑和充电器。','✓　Codex 已就绪','');
+step('ready','课前准备全部完成','4 个工具已就绪（WorkBuddy、豆包工作、豆包输入法、Codex）。明天 09:30 开始签到兜底、10:00 正式开课，请带上这台电脑、充电器和真实业务资料。','✓　全部 4 项已就绪','');
 
 return steps;
 }
@@ -730,7 +772,8 @@ const phonePreview=previewId==='phone';
 const phoneSteps=new Set(['id','accountok','desktop','choose','compose']);
 const membershipPreview=previewId==='membership';
 const demo=membershipPreview || phonePreview || tour || previewId==='topup' || previewId==='split';
-const key='kaiwu-workshop-codex-v3'+(demo?'-preview-'+previewId:'');
+const key='kaiwu-workshop-prep-v4'+(demo?'-preview-'+previewId:'');
+const isDirect=s=>!!(s&&s.site&&directSites.has(s.site));
 const previous=el('previous'), nextButton=el('next'), indexMenu=el('stepIndex'), trailKey=key+'-route';
 let memberConfirmed=false;
 // Older bookmarks and in-progress sessions continue on the official client.
@@ -753,7 +796,7 @@ function resumeId(id){
 const byId=id=>steps.find(s=>s.id===id);
 let saved, persistent=true;
 try { saved=localStorage.getItem(key) } catch { persistent=false }
-let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':'start'):byId(resumeId(saved))||steps[0];
+let current=demo && !location.search.includes('panel=left')?byId(previewId==='topup'?'shop':previewId==='split'?'start':'wb'):byId(resumeId(saved))||steps[0];
 if(tour&&!walkthrough)current=byId(previewId==='plans'?'plan':'polDownload');
 if(previewId==='client' && new URL(location.href).searchParams.get('step')==='polOpen')current=byId('polOpen');
 if(phonePreview)current=byId('phone');
@@ -776,7 +819,7 @@ const gates={
   chat:['检查网络连接','打开 ChatGPT 官网，等页面加载后回到这里。'],
   download:['安装 ChatGPT 桌面版','Codex 在 ChatGPT 桌面应用里。请先打开官方下载页。','电脑上已经装好 ChatGPT','desktop','打开桌面应用'],
 };
-function isGate(){return !tour && !reviewing && !!current.site && opened!==current.site}
+function isGate(){return !tour && !reviewing && !!current.site && !isDirect(current) && opened!==current.site}
 function resumeForm(){
   return isGate() && ((current.site==='register' && current.id!=='start') || (current.site==='shop' && current.id!=='shop'));
 }
@@ -847,7 +890,7 @@ function firstInstruction(){return current.id==='start' && isGate()}
 function movePage(direction){
   if(!computer || el('workspace').hidden)return;
   if(direction<0){
-    if(trail.length)revisit(byId(trail.at(-1)),trail.slice(0,-1),'push');
+    if(trail.length)revisit(byId(trail[trail.length-1]),trail.slice(0,-1),'push');
     else if(!tour && current.id==='start' && !isGate()){
       opened='';reviewing=false;pendingPanel=!panel;blocked=false;render();
     }
@@ -922,12 +965,13 @@ function render(){
   const s=current, gate=isGate(), config=gates[s.site], opt=option(), last=s.id==='ready';
   guide.dataset.step=s.id;
   const canPick=!isMobile||tour;
-  const showPicker=canPick && (!computer || s.id==='start' ||
-    ['polDownload','polInstall','polOpen','polConnect'].includes(s.id) ||
+  const showPicker=canPick && (!computer || ['wb','doubaoIme','start','polDownload','polInstall','polOpen','polConnect'].includes(s.id) ||
     s.phase===app || (s.phase===code && !last));
+  el('wxHint').hidden=!/MicroMessenger/i.test(navigator.userAgent);
   el('osPicker').hidden=!showPicker;
   el('guideName').hidden=showPicker && !demo;
-  el('mobilePreview').hidden=!isMobile||tour;
+  el('mobileBox').hidden=!isMobile||tour;
+  el('readyChecklist').hidden=!computer||!last||(!tour&&!memberConfirmed);
   el('pickIntro').hidden=computer||!canPick;
   for(const radio of el('osPicker').querySelectorAll('input'))radio.checked=radio.value===selectedOS;
   for(const id of ['rail','status','save'])el(id).hidden=!computer;
@@ -937,7 +981,7 @@ function render(){
   el('phoneHelp').hidden=!computer||gate||!phoneSteps.has(s.id);
   guide.dataset.preview=String(demo);
   el('guideName').textContent=showPicker&&demo?(walkthrough?'演练':'预览'):walkthrough?'课前指引 · 演练模式':demo?'课前指引 · 预览':panel?'工作坊 · 左侧指引':'AI 工作坊课前指引';
-  el('tryAgain').hidden=tour||gate||!recoverySites.has(s.site);
+  el('tryAgain').hidden=tour||gate||isDirect(s)||!recoverySites.has(s.site);
   el('retryText').textContent='重新打开'+(retryName[s.site]||'网页')+'，保留当前步骤';
   el('retrySite').checked=false;
   const openProblem=mac && ['polInstall','polOpen'].includes(s.id);
@@ -949,8 +993,8 @@ function render(){
   appleHelp.hidden=!computer||!openProblem;
   el('answer').hidden=openProblem && !showMacFix;
   el('winInstallHelp').hidden=!windowsPC||!['download','install'].includes(s.id);
-  el('existingMember').hidden=!computer || s.id!=='subscription';
-  el('resumeOrder').hidden=!computer || !(s.id==='subscription'||s.id==='shop'||(gate&&s.site==='shop'));
+  el('existingMember').hidden=true;
+  el('resumeOrder').hidden=!computer || !(s.id==='shop'||(gate&&s.site==='shop'));
   // Keep order recovery one click away when returning to an unfinished checkout.
   if(gate && s.site==='shop' && s.id!=='shop')el('help').before(el('resumeOrder'));
   else el('existingMember').before(el('resumeOrder'));
@@ -1045,32 +1089,62 @@ function render(){
   const canReturnToStart=current.id==='start' && !tour && !isGate();
   previous.hidden=!trail.length && !canReturnToStart;
   previous.disabled=previous.hidden;
-  previous.title=trail.length?'返回「'+byId(trail.at(-1)).title+'」':'返回开始选项';
+  previous.title=trail.length?'返回「'+byId(trail[trail.length-1]).title+'」':'返回开始选项';
   el('stepNav').hidden=!computer;
   nextButton.hidden=last;
-  el('nextLabel').textContent=gate?(firstInstruction()?'查看第一步':'查看本步'):s.id==='compose'&&!tour&&memberConfirmed?'确认可以输入':'下一步';
+  el('stepNav').classList.toggle('single',previous.hidden||nextButton.hidden);
+  el('nextLabel').textContent=isDirect(s)?(s.id==='doubaoWork'?'已登录，下一步':'已装好，下一步'):gate?(firstInstruction()?'查看第一步':'查看本步'):s.id==='compose'&&!tour&&memberConfirmed?'确认可以输入':'下一步';
   if(!gate && s.site && dock && s.site!=='orders'){
     el('answer').textContent += mac?' 若网页被挡住，请从浏览器「窗口」菜单切回它。':' 若网页被挡住，按 Alt + Tab 切回操作窗口。';
   }
   if(!computer){
     el('title').textContent=canPick?'选择上课电脑的系统':'请用上课的电脑打开';
-    el('tip').textContent=canPick?'上方选择 Windows 或 Mac，即可查看对应操作。其他系统请先向助教确认兼容性。':'请在上课用的 Windows 或 Mac 电脑打开这个网址。手机可以先看图解。';
+    el('tip').textContent=canPick?'上方选择 Windows 或 Mac，即可查看对应操作。其他系统请先向助教确认兼容性。':'本页包含明天工作坊 4 个工具的一键安装指引。请复制链接到上课用的 Windows 或 Mac 电脑打开，手机可先预览全流程。';
     el('context').hidden=true;
     el('where').textContent='课前指引';el('sample').textContent='Mac / Windows';
-    for(const id of ['rail','status','primary','option','help','save'])el(id).hidden=true;
+    for(const id of ['rail','status','primary','quickLinks','option','help','save'])el(id).hidden=true;
   }
+  renderQuickLinks();
   label();
   el('stepBody').scrollTop=0;
   notifyParent();
+}
+function renderQuickLinks(){
+  const box=el('quickLinks');
+  box.replaceChildren();
+  if(!computer||tour){box.hidden=true;return}
+  const links=[];
+  if(current.id==='start'){
+    links.push(['已有魔法上网？跳过北极星，直接登录 ChatGPT ›',()=>{const target=byId('check');if(!panel&&!opened){go(target)}else launch(target)}]);
+  }else if(current.id==='subscription'){
+    links.push(['已有 ChatGPT 付费会员？直接去核对 ›',()=>{if(opened!=='chat')launch(byId('arrival'));else go(byId('arrival'))}]);
+    links.push(['已付款？直接查订单取卡密 ›',()=>launch(byId('orders'))]);
+  }else if(isDirect(current)){
+    links.push(['电脑已装好？点右下角「下一步」直接跳过',null]);
+  }
+  if(!links.length){box.hidden=true;return}
+  for(const [text,fn] of links){
+    if(fn){
+      const a=document.createElement('a');
+      a.href='#quick';a.textContent=text;
+      a.addEventListener('click',e=>{e.preventDefault();if(!busy)fn()});
+      box.append(a);
+    }else{
+      const span=document.createElement('span');
+      span.className='quickTip';span.textContent=text;
+      box.append(span);
+    }
+  }
+  box.hidden=false;
 }
 // Combine completion and opening the next site into one explicit click.
 const launchNext=new Map([['polConnect','打开 ChatGPT'],['pay','已付款，查订单'],['orders','已复制，去兑换'],['target','已提交，查会员']]);
 function label(){
   const opt=option(), jump=already.checked && opt;
-  // Show the eligibility note at entry and before a purchase, not at every branch.
-  el('policy').hidden=!computer || tour || !((firstVisit()&&!panel) ||
+  // Show the eligibility note at entry to Codex and before a purchase, not on domestic tools.
+  el('policy').hidden=!computer || tour || !((current.id==='start'&&!panel) ||
     (['buyNetwork','once'].includes(current.id)&&!isGate()) || current.id==='subscription');
-  const external=current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
+  const external=isDirect(current)||current.id==='subscription'||(jump?['check','polaris','shop','redeem'].includes(opt[1]):isGate());
   button.classList.toggle('launch',external);
   showExample(current, isGate() && !resumeForm() && !(current.phase===connect&&current.site==='account'), jump && opt[1]!=='resume' ? opt[1] : null);
   if(computer && (current.id==='phone'||current.id==='target'||(mac && current.id==='polOpen')||current.id==='subscription'||(current.id==='arrival'&&!isGate())))el('context').hidden=true;
@@ -1083,7 +1157,7 @@ function label(){
     }
   }
   if(walkthrough&&current.id==='ready')el('sample').textContent='已看完全部步骤';
-  el('action').textContent=jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
+  el('action').textContent=isDirect(current)?current.confirm:jump?opt[2]:isGate()?(panel?'在右侧打开':'打开')+sites[current.site][0]:current.confirm;
   if(tour){
     el('action').textContent=current.id==='subscription'?'查看代充步骤':jump?'查看所选步骤':'下一步';
     button.classList.remove('launch');
@@ -1109,7 +1183,7 @@ function label(){
     el('action').textContent=launchNext.get(current.id);
     button.classList.add('launch');
   }
-  const needSite=reviewing && !tour && current.site && opened!==current.site;
+  const needSite=reviewing && !tour && current.site && !isDirect(current) && opened!==current.site;
   const checkMember=current.id==='ready'&&!memberConfirmed&&!tour;
   if(needSite && !jump && !el('retrySite').checked){
     el('action').textContent=(!panel?'开启分屏并查看': '打开')+sites[current.site][0];
@@ -1122,7 +1196,7 @@ function label(){
   }
   if(el('retrySite').checked && current.site==='shop' && current.id!=='shop')el('action').textContent='返回订单选项';
   button.hidden=!computer || !(jump || isGate() || pendingPanel || checkMember || needSite ||
-    el('retrySite').checked || (!tour && (current.id==='subscription'||launchNext.has(current.id))));
+    el('retrySite').checked || (!tour && (isDirect(current)||current.id==='subscription'||launchNext.has(current.id))));
   nextButton.classList.toggle('secondary',!button.hidden);
 
 }
@@ -1177,7 +1251,7 @@ function showNotice(text){
 }
 function popupWarning(){
   blocked=true;
-  showNotice(mac&&safariBrowser?'窗口被拦截了。请在 Safari「设置 → 网站 → 弹出式窗口」中允许本页，再点一次。':'窗口被拦截了。点地址栏旁的弹窗拦截图标，允许本页打开窗口后再试。');
+  showNotice(mac&&safariBrowser?'分屏窗口被拦截了。再点一次蓝色按钮将直接在新标签页打开，或在 Safari「设置 → 网站 → 弹出式窗口」中允许本页。':'分屏窗口被拦截了。再点一次蓝色按钮将直接在新标签页打开，或点地址栏右侧允许本页弹窗。');
 }
 function beginSplit(){
   const url=new URL(location.href);
@@ -1242,6 +1316,12 @@ button.addEventListener('click',event=>{
       opened='';reviewing=false;render();return;
     }
     launch(current);return;
+  }
+  if(isDirect(current) && !tour){
+    const win=window.open(sites[current.site][1],'_blank','noopener,noreferrer');
+    if(!win){popupWarning();return}
+    showNotice('已在新标签页打开官网。安装/登录后回到本页，点右下角「下一步」继续。');
+    return;
   }
   if(current.id==='ready'){jumpTo(byId('arrival'));return}
   if(current.id==='subscription'){
@@ -1423,6 +1503,17 @@ function changePlatform(value,redraw=true){
   if(checked&&option()){el('help').open=true;already.checked=true;label()}
 }
 el('osPicker').addEventListener('change',event=>changePlatform(event.target.value));
+el('copyUrlBtn')?.addEventListener('click',()=>{
+  const url=location.origin+location.pathname;
+  const done=()=>{el('copyUrlBtn').textContent='已复制 ✓ 请发到电脑浏览器打开'};
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(()=>{
+      const t=document.createElement('textarea');t.value=url;document.body.append(t);t.select();try{document.execCommand('copy');done()}catch{}t.remove();
+    });
+  }else{
+    const t=document.createElement('textarea');t.value=url;document.body.append(t);t.select();try{document.execCommand('copy');done()}catch{}t.remove();
+  }
+});
 buildMenu();
 if(computer&&validOS(requestedOS))saveOS();
 if(computer)remember('replace');
